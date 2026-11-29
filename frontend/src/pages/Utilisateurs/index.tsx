@@ -163,7 +163,19 @@ export const Utilisateurs: React.FC = () => {
       );
       queryClient.invalidateQueries({ queryKey: ['utilisateurs'] });
     },
-    onError: () => toast.error('Erreur lors de la modification du statut utilisateur'),
+    onError: (err: any) =>
+      toast.error(err?.response?.data?.message || 'Erreur lors de la modification du statut utilisateur'),
+  });
+
+  const changeRoleMutation = useMutation({
+    mutationFn: ({ id, role }: { id: string; role: Role }) =>
+      utilisateursApi.update(id, { role }),
+    onSuccess: () => {
+      toast.success('Métier / rôle utilisateur mis à jour avec succès !');
+      queryClient.invalidateQueries({ queryKey: ['utilisateurs'] });
+    },
+    onError: (err: any) =>
+      toast.error(err?.response?.data?.message || 'Erreur lors du changement de métier'),
   });
 
   const deleteMutation = useMutation({
@@ -409,8 +421,36 @@ export const Utilisateurs: React.FC = () => {
     },
     {
       key: 'role',
-      label: 'Rôle & Profil',
-      render: (row: UserRow) => getRoleBadge(row.role as Role),
+      label: 'Rôle & Métier',
+      render: (row: UserRow) => {
+        const u = row as unknown as User;
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', alignItems: 'flex-start' }}>
+            {getRoleBadge(u.role as Role)}
+            <select
+              value={u.role}
+              onChange={(e) => changeRoleMutation.mutate({ id: u.id, role: e.target.value as Role })}
+              aria-label={`Changer le métier de ${u.nom}`}
+              style={{
+                fontSize: '0.72rem',
+                padding: '0.2rem 0.4rem',
+                borderRadius: '6px',
+                border: '1px solid #cbd5e1',
+                background: '#f8fafc',
+                color: '#334155',
+                cursor: 'pointer',
+              }}
+            >
+              <option value={Role.USER}>👤 Client</option>
+              <option value={Role.VENDEUR}>🛒 Vendeur</option>
+              <option value={Role.GESTIONNAIRE}>📋 Gest. Stock</option>
+              <option value={Role.GESTIONNAIRE_COMMANDES}>📑 Gest. Commandes</option>
+              <option value={Role.FOURNISSEUR}>🏭 Fournisseur</option>
+              <option value={Role.ADMIN}>👑 Administrateur</option>
+            </select>
+          </div>
+        );
+      },
     },
     {
       key: 'rattachement',

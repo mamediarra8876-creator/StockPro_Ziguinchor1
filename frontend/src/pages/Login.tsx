@@ -474,15 +474,17 @@ export const Login: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Rôle au sein de la quincaillerie</label>
+              <label className="form-label">Profil / Rôle souhaité</label>
               <select
                 className="select-field"
                 value={regRole}
                 onChange={(e) => setRegRole(e.target.value as any)}
               >
+                <option value="USER">👤 Client / Acheteur BTP (Catalogue & commandes)</option>
                 <option value="VENDEUR">🛒 Vendeur Commercial (Ajout produits, caisse & ventes comptoir)</option>
                 <option value="GESTIONNAIRE">📋 Gestionnaire de Stock (Gestion dépôts & réceptions)</option>
-                <option value="ADMIN">👑 Administrateur (Supervision globale & audit)</option>
+                <option value="GESTIONNAIRE_COMMANDES">📑 Gestionnaire des Commandes (Traitement commandes & fournisseurs)</option>
+                <option value="FOURNISSEUR">🏭 Fournisseur Partenaire (Suivi approvisionnements)</option>
               </select>
             </div>
 

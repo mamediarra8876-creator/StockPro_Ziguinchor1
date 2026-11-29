@@ -111,23 +111,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return null;
       }
 
+      const token = localStorage.getItem('accessToken');
       const saved = localStorage.getItem('user');
-      if (saved) {
+      if (token && saved) {
         const parsed = JSON.parse(saved);
         const unwrapped = parsed?.user || parsed;
         if (unwrapped && unwrapped.role) {
+          setAccessToken(token);
           return unwrapped;
         }
       }
 
-      const persistedDemoRole = localStorage.getItem('demoRole');
-      if (persistedDemoRole) {
-        return resolveDemoProfile(persistedDemoRole);
-      }
-
-      return DEMO_PROFILES.ADMIN;
+      return null;
     } catch {
-      return DEMO_PROFILES.ADMIN;
+      return null;
     }
   });
 
@@ -149,19 +146,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
 
-      if (localStorage.getItem('loggedOut') === 'true') {
-        if (mounted) setUser(null);
-        return;
-      }
-
-      if (localStorage.getItem('demoRole') && !localStorage.getItem('accessToken')) {
-        const profile = resolveDemoProfile(localStorage.getItem('demoRole')!);
-        if (mounted) setUser(profile);
-        return;
-      }
-
       const token = localStorage.getItem('accessToken');
-      if (!token) {
+      if (!token || localStorage.getItem('loggedOut') === 'true') {
+        localStorage.removeItem('demoRole');
+        localStorage.removeItem('user');
+        if (mounted) setUser(null);
         return;
       }
 
@@ -174,9 +163,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           localStorage.setItem('user', JSON.stringify(profile));
         }
       } catch {
-        // Keep current saved user if valid; otherwise clear invalid token
         setAccessToken(null);
+        localStorage.removeItem('accessToken');
         localStorage.removeItem('refreshToken');
+        localStorage.removeItem('user');
+        if (mounted) setUser(null);
       }
     };
     restore();

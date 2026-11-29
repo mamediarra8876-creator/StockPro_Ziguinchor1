@@ -565,160 +565,51 @@ export const Login: React.FC = () => {
           </form>
         )}
 
-        {/* Demo Fast Logins (shown on login tab) */}
-        {activeTab === 'login' && (
-          <div
+        {/* Lien vers le catalogue public (lecture seule des produits sans connexion) */}
+        <div
+          style={{
+            marginTop: '1.5rem',
+            paddingTop: '1.25rem',
+            borderTop: '1px solid var(--border)',
+            textAlign: 'center',
+          }}
+        >
+          <p style={{ fontSize: '0.8rem', color: '#64748b', marginBottom: '0.75rem' }}>
+            Vous souhaitez simplement découvrir nos articles avant de vous connecter ?
+          </p>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => navigate('/catalogue')}
             style={{
-              marginTop: '1.75rem',
-              paddingTop: '1.25rem',
-              borderTop: '1px solid var(--border)',
-              textAlign: 'center',
+              width: '100%',
+              justifyContent: 'center',
+              background: '#f0fdf4',
+              border: '1px solid #86efac',
+              color: '#15803d',
+              fontWeight: 700,
+              padding: '0.7rem 1rem',
+              borderRadius: '10px',
+              cursor: 'pointer',
             }}
           >
-            <div
-              style={{
-                fontSize: '0.75rem',
-                color: '#64748b',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                fontWeight: 700,
-                marginBottom: '0.75rem',
-              }}
-            >
-              Comptes Démonstration Quincaillerie (Profils & Espaces Métiers)
-            </div>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                gap: '0.5rem',
-                fontSize: '0.8125rem',
-              }}
-            >
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                style={{
-                  justifyContent: 'space-between',
-                  background: '#f8fafc',
-                  border: '1px solid #cbd5e1',
-                  color: '#0f172a',
-                  fontWeight: 600,
-                  padding: '0.6rem 0.75rem',
-                  borderRadius: '10px',
-                }}
-                onClick={() => handleFillCredentials('admin@stockpro.sn', 'Admin123!')}
-              >
-                <span>👑 <strong>Admin :</strong> Aminata Diallo</span>
-                <span style={{ color: '#2563eb', fontSize: '0.72rem', fontWeight: 700 }}>Supervision →</span>
-              </button>
-
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                style={{
-                  justifyContent: 'space-between',
-                  background: '#eff6ff',
-                  border: '1px solid #bfdbfe',
-                  color: '#1d4ed8',
-                  fontWeight: 600,
-                  padding: '0.6rem 0.75rem',
-                  borderRadius: '10px',
-                }}
-                onClick={() => handleFillCredentials('gestionnaire@stockpro.sn', 'Gestionnaire123!')}
-              >
-                <span>📋 <strong>Gest. Stock :</strong> F. Sow</span>
-                <span style={{ color: '#1d4ed8', fontSize: '0.72rem', fontWeight: 700 }}>Stocks Dépôts →</span>
-              </button>
-
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                style={{
-                  justifyContent: 'space-between',
-                  background: '#f0fdf4',
-                  border: '1px solid #bbf7d0',
-                  color: '#15803d',
-                  fontWeight: 600,
-                  padding: '0.6rem 0.75rem',
-                  borderRadius: '10px',
-                }}
-                onClick={() => handleFillCredentials('vendeur@stockpro.sn', 'Vendeur123!')}
-              >
-                <span>🛒 <strong>Vendeur :</strong> O. Fall</span>
-                <span style={{ color: '#15803d', fontSize: '0.72rem', fontWeight: 700 }}>Caisse & + Produits →</span>
-              </button>
-
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                style={{
-                  justifyContent: 'space-between',
-                  background: '#fdf2f8',
-                  border: '1px solid #fbcfe8',
-                  color: '#be185d',
-                  fontWeight: 600,
-                  padding: '0.6rem 0.75rem',
-                  borderRadius: '10px',
-                }}
-                onClick={() => handleFillCredentials('fournisseur@sococim.sn', 'Fournisseur123!')}
-              >
-                <span>🏭 <strong>Fournisseur :</strong> SOCOCIM</span>
-                <span style={{ color: '#be185d', fontSize: '0.72rem', fontWeight: 700 }}>Suivi Ruptures →</span>
-              </button>
-
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                style={{
-                  justifyContent: 'space-between',
-                  background: '#faf5ff',
-                  border: '1px solid #e9d5ff',
-                  color: '#7e22ce',
-                  fontWeight: 600,
-                  padding: '0.6rem 0.75rem',
-                  borderRadius: '10px',
-                }}
-                onClick={() => handleFillCredentials('commandes@stockpro.sn', 'Commandes123!')}
-              >
-                <span>📑 <strong>Gest. Commandes :</strong> A. Ba</span>
-                <span style={{ color: '#7e22ce', fontSize: '0.72rem', fontWeight: 700 }}>Traitement CMD →</span>
-              </button>
-
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                style={{
-                  justifyContent: 'space-between',
-                  background: '#fffbeb',
-                  border: '1px solid #fde68a',
-                  color: '#b45309',
-                  fontWeight: 600,
-                  padding: '0.6rem 0.75rem',
-                  borderRadius: '10px',
-                }}
-                onClick={() => handleFillCredentials('client@gmail.com', 'Client123!')}
-              >
-                <span>👤 <strong>Client BTP :</strong> C. T. Sène</span>
-                <span style={{ color: '#b45309', fontSize: '0.72rem', fontWeight: 700 }}>Espace Client →</span>
-              </button>
-            </div>
-            <div
-              style={{
-                marginTop: '1rem',
-                padding: '0.625rem 0.875rem',
-                borderRadius: '8px',
-                background: '#f8fafc',
-                border: '1px dashed #cbd5e1',
-                fontSize: '0.75rem',
-                color: '#64748b',
-                lineHeight: 1.4,
-              }}
-            >
-              🛡️ <strong>Sécurité Plateforme :</strong> Seul l'Administrateur peut valider et activer la connexion des utilisateurs. Les utilisateurs non-validés ne peuvent pas accéder au système.
-            </div>
+            🛍️ Voir le Catalogue des Produits (Accès libre) →
+          </button>
+          <div
+            style={{
+              marginTop: '0.85rem',
+              padding: '0.625rem 0.875rem',
+              borderRadius: '8px',
+              background: '#f8fafc',
+              border: '1px dashed #cbd5e1',
+              fontSize: '0.75rem',
+              color: '#64748b',
+              lineHeight: 1.4,
+            }}
+          >
+            🛡️ <strong>Accès Sécurisé :</strong> Connectez-vous ou inscrivez-vous pour accéder à vos informations et à votre espace de gestion.
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

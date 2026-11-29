@@ -2,6 +2,7 @@ import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import Layout from './components/Layout';
 import Login from './pages/Login';
+import PublicCatalogue from './pages/PublicCatalogue';
 import Dashboard from './pages/Dashboard';
 import { Produits as ProduitsPage } from './pages/Produits';
 import { Categories as CategoriesPage } from './pages/Categories';
@@ -80,13 +81,14 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; roles?: Role[] }> = 
 };
 
 const AppRoutes: React.FC = () => {
-  const { isLoading } = useAuth();
+  const { isLoading, isAuthenticated } = useAuth();
   if (isLoading) return <LoadingSpinner fullscreen text="Initialisation..." />;
 
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Login />} />
+      <Route path="/catalogue" element={<PublicCatalogue />} />
+      <Route path="/" element={<Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />} />
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/produits" element={<ProduitsPage />} />

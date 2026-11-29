@@ -119,6 +119,57 @@ router.post(
 );
 
 // ==========================================
+// PUBLIC CATALOGUE ROUTE (NO AUTH REQUIRED)
+// ==========================================
+
+// GET /api/produits/public — Vitrine lecture seule des produits (sans données internes sensibles)
+router.get('/public', async (req: Request, res: Response): Promise<void> => {
+  const { search, familleId } = req.query;
+  const whereClause: any = { actif: true };
+
+  if (familleId && typeof familleId === 'string') {
+    whereClause.familleId = familleId;
+  }
+
+  if (search && typeof search === 'string') {
+    whereClause.OR = [
+      { nom: { contains: search } },
+      { description: { contains: search } },
+    ];
+  }
+
+  const [produits, familles] = await Promise.all([
+    prisma.produit.findMany({
+      where: whereClause,
+      include: {
+        famille: { select: { id: true, nom: true } },
+        stockDepots: { select: { quantite: true } },
+      },
+      orderBy: { nom: 'asc' },
+    }),
+    prisma.famille.findMany({
+      select: { id: true, nom: true },
+      orderBy: { nom: 'asc' },
+    }),
+  ]);
+
+  const publicProduits = produits.map((prod) => {
+    const totalStock = prod.stockDepots.reduce((sum, sd) => sum + sd.quantite, 0);
+    return {
+      id: prod.id,
+      nom: prod.nom,
+      description: prod.description,
+      prixVente: prod.prixVente,
+      imageUrl: prod.photo,
+      famille: prod.famille,
+      disponible: totalStock > 0,
+    };
+  });
+
+  res.status(200).json({ produits: publicProduits, familles });
+});
+
+// ==========================================
 // PRODUITS ROUTES
 // ==========================================
 

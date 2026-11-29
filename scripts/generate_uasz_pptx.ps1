@@ -154,7 +154,7 @@ $steps = @(
   @("03", "Analyse & Spécification UML", "Les 6 acteurs métiers, ajout produit Vendeur, cas d'utilisation, séquences ACID et états-transitions."),
   @("04", "Conception Génie Logiciel", "Architecture 3-Tiers, Design Patterns, diagramme de classes UML, MLD (3FN) et architecture de déploiement."),
   @("05", "Réalisation & Démonstration Visuelle", "Présentation des 6 interfaces dédiées par rôle, du Centre des Alertes refondu et du périmètre réel vs Sandbox."),
-  @("06", "Tests Automatisés & Conclusion", "Preuve d'exécution réelle des 26 tests Vitest/Supertest (100 %), bilan et perspectives d'évolution.")
+  @("06", "Tests Automatisés & Conclusion", "Preuve d'exécution réelle des 39 tests Vitest/Supertest (7 suites, 100 %), déploiement Vercel et perspectives.")
 )
 for ($i = 0; $i -lt 6; $i++) {
   $col = $i % 2
@@ -167,7 +167,7 @@ for ($i = 0; $i -lt 6; $i++) {
   Add-Text $s2 ($lx + 80) ($ty + 14) 344 28 $steps[$i][1] 16 $C_NAVY $true 1 | Out-Null
   Add-Text $s2 ($lx + 80) ($ty + 44) 344 66 $steps[$i][2] 13 $C_MUTED $false 1 | Out-Null
 }
-Add-Notes $s2 "Notre exposé s'articulera autour de six parties complémentaires : du contexte terrain à Ziguinchor jusqu'à la démonstration de nos six espaces métiers et la validation par 26 tests automatisés."
+Add-Notes $s2 "Notre exposé s'articulera autour de six parties complémentaires : du contexte terrain à Ziguinchor jusqu'à la démonstration de nos six espaces métiers, la validation par 39 tests automatisés et le déploiement en ligne sur Vercel."
 
 # ── SLIDE 3
 $s3 = New-ImgSlide 3 "1. INTRODUCTION" "Contexte Casamançais & Constat sur le Terrain"
@@ -232,7 +232,7 @@ $techCards = @(
   @("Frontend SPA", "React 18 + TypeScript + Vite 5", "TanStack Query v5, Recharts, Lucide React — 6 espaces modulaires réactifs et compilation instantanée.", $C_BLUE),
   @("Backend API REST", "Node.js 22 + Express 4.18", "Validation stricte Zod, sécurité Helmet/CORS/JWT/Bcrypt et documentation interactive Swagger (/api-docs).", $C_GREEN),
   @("Persistance ACID", "Prisma ORM + SQLite / PG", "Schéma déclaratif 3FN, client typé auto-généré et transactions atomiques prisma.`$transaction.", $C_NAVY),
-  @("Qualité & Packaging", "Vitest 1.6 + Supertest + Docker", "Suite réelle de 26 tests automatisés (1,71 s), PDFKit, ExcelJS et conteneurisation prête pour le Cloud.", $C_ROSE)
+  @("Qualité & Cloud", "Vitest 1.6 + Supertest + Vercel", "Suite réelle de 39 tests automatisés (7 suites), PDFKit, ExcelJS et déploiement production Vercel + Blob.", $C_ROSE)
 )
 for ($k = 0; $k -lt 4; $k++) {
   $lx = 34 + (($k % 2) * 454)
@@ -360,23 +360,24 @@ Add-FramedImage $s19 "uasz_hd_26_swagger_openapi.png" 596 86 330 410 "Swagger Op
 Add-Notes $s19 "Enfin, le sixième espace dédié offre aux clients BTP une boutique claire, toute l'application s'adapte sur smartphone sans débordement, et l'API est documentée sous Swagger OpenAPI 3.0."
 
 # ── SLIDE 20
-$s20 = New-ImgSlide 20 "6. TESTS & VALIDATION" "Preuve d’Exécution Réelle : 26 / 26 Tests Automatisés (100 %)"
-Add-FramedImage $s20 "uasz_hd_27_vitest_console.png" 34 86 565 410 "Exécution réelle : npx vitest run (5 suites | 26 tests réussis)"
-Add-BulletCard $s20 615 86 311 410 "Détail des 5 Suites Réelles" @(
-  "alerteService.test.ts (3/3) : Seuils STOCK_MIN & dates PEREMPTION.",
-  "waveService.test.ts (6/6) : Sessions WAVE-XXXX & simulateWebhook (PAYE / LITIGE).",
-  "auth.test.ts (6/6) : Login JWT (200), rejet mot de passe (401) & compte inactif (403).",
-  "produits.test.ts (6/6) : Ajout VENDEUR (201), ADMIN (201) & rejet USER (403).",
-  "mouvements.test.ts (5/5) : Entrée/Sortie ACID (201) & blocage stock insuffisant (400)."
-) $C_GREEN 13
-Add-Notes $s20 "Nos 26 tests unitaires et d'intégration HTTP existent réellement dans backend/tests et s'exécutent en 1,71 seconde avec un taux de réussite de 100 %."
+$s20 = New-ImgSlide 20 "6. TESTS & VALIDATION" "Preuve d’Exécution Réelle : 39 / 39 Tests Automatisés (100 %)"
+Add-FramedImage $s20 "uasz_hd_27_vitest_console.png" 34 86 565 410 "Exécution réelle : npx vitest run (7 suites | 39 tests réussis)"
+Add-BulletCard $s20 615 86 311 410 "Détail des 7 Suites Réelles" @(
+  "alerteService (3/3) & waveService (6/6) : Seuils, péremptions & Wave Sandbox.",
+  "auth.test.ts (6/6) : Login JWT (200), rejet mot de passe (401) & inactif (403).",
+  "produits.test.ts (6/6) : Ajout VENDEUR/ADMIN (201) & rejet USER (403).",
+  "mouvements.test.ts (5/5) : Entrée/Sortie ACID (201) & stock insuffisant (400).",
+  "securite.test.ts (9/9) : JWT expiré/falsifié (401) & RBAC strict (403).",
+  "ventes_reelles.test.ts (4/4) : 2 ventes simultanées sans stock négatif + transferts."
+) $C_GREEN 12
+Add-Notes $s20 "Nos 39 tests unitaires, de sécurité RBAC et de concurrence sur base SQLite réelle existent dans backend/tests et passent à 100 % (7 suites sur 7)."
 
 # ── SLIDE 21
 $s21 = New-ImgSlide 21 "6. CONCLUSION" "Bilan du Projet, Difficultés Surmontées & Perspectives"
 Add-BulletCard $s21 34 90 286 404 "Bilan Technique & GL" @(
-  "Plateforme Full-Stack opérationnelle répondant au cahier des charges.",
-  "6 interfaces réellement distinctes + ajout produit par le Vendeur.",
-  "14 diagrammes UML & 26 tests automatisés validés."
+  "Plateforme Full-Stack déployée en production sur Vercel + Vercel Blob.",
+  "6 interfaces réellement distinctes + catalogue public /catalogue & ajout Vendeur.",
+  "15 diagrammes UML & 39 tests automatisés (100 %) validés."
 ) $C_GREEN 14
 Add-BulletCard $s21 337 90 286 404 "Difficultés Résolues" @(
   "Concurrence multi-dépôts résolue par prisma.`$transaction (ACID).",
@@ -396,11 +397,13 @@ Add-Box $s22 0 0 960 10 $C_UASZ_GR -1 $false | Out-Null
 if (Test-Path $LOGO_JPG) { $s22.Shapes.AddPicture($LOGO_JPG, 0, -1, 434, 42, 92, 88) | Out-Null }
 Add-Text $s22 60 150 840 54 "Merci de votre honorable attention !" 34 $C_WHITE $true 2 | Out-Null
 Add-Text $s22 80 212 800 40 "Place à la démonstration en direct de StockPro Ziguinchor et aux questions du Jury" 18 $C_SOFT_GR $true 2 | Out-Null
-Add-Box $s22 140 278 680 180 $C_WHITE -1 $true | Out-Null
-Add-Text $s22 160 294 640 34 "UNIVERSITÉ ASSANE SECK DE ZIGUINCHOR — DÉPARTEMENT INFORMATIQUE" 14 $C_GREEN $true 2 | Out-Null
-Add-Text $s22 160 336 640 34 "Mame Diarra NDIAYE (202300449)   &   Mame Faty DIOP (202101544)" 18 $C_NAVY $true 2 | Out-Null
-Add-Text $s22 160 378 640 30 "Encadrant : Monsieur NIANG" 16 $C_BLUE $true 2 | Out-Null
-Add-Text $s22 160 414 640 28 "Licence en Ingénierie Informatique  •  Année universitaire 2025-2026" 13 $C_MUTED $true 2 | Out-Null
+Add-Box $s22 120 270 720 218 $C_WHITE -1 $true | Out-Null
+Add-Text $s22 140 284 680 30 "UNIVERSITÉ ASSANE SECK DE ZIGUINCHOR — DÉPARTEMENT INFORMATIQUE" 14 $C_GREEN $true 2 | Out-Null
+Add-Text $s22 140 318 680 32 "Mame Diarra NDIAYE (202300449)   &   Mame Faty DIOP (202101544)" 18 $C_NAVY $true 2 | Out-Null
+Add-Text $s22 140 356 680 28 "Encadrant : Monsieur NIANG  •  Licence Ingénierie Informatique (2025-2026)" 14 $C_BLUE $true 2 | Out-Null
+Add-Text $s22 140 392 680 26 "Application en ligne : https://stockpro-ziguinchor.vercel.app" 13 $C_GREEN $true 2 | Out-Null
+Add-Text $s22 140 422 680 26 "Code source GitHub : https://github.com/mamediarra8876-creator/StockPro_Ziguinchor1" 12 $C_MUTED $true 2 | Out-Null
+Add-Text $s22 140 450 680 24 "Documentation API Swagger : https://stockpro-ziguinchor.vercel.app/api-docs" 12 $C_MUTED $false 2 | Out-Null
 Add-Notes $s22 "Monsieur le Président, Monsieur NIANG, honorables membres du jury, nous vous remercions pour votre attention et sommes prêtes pour la démonstration en direct ainsi que vos questions."
 
 # ── SAUVEGARDE

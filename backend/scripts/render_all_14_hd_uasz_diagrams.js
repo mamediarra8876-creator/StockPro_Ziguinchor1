@@ -21,7 +21,7 @@ const diagrams = [
 flowchart LR
     S1["<b>SPRINT 1 (Sem. 1–2)</b><br/>Enquête à Ziguinchor<br/>Cahier des charges<br/>UML & Schéma Prisma"] ==> S2["<b>SPRINT 2 (Sem. 3–4)</b><br/>API Express & JWT<br/>RBAC 6 Rôles Métiers<br/>Catalogue & Multi-Dépôts"]
     S2 ==> S3["<b>SPRINT 3 (Sem. 5–6)</b><br/>Caisse Vendeur ACID<br/>Ajout Produit Vendeur<br/>Alertes & Wave / OM"]
-    S3 ==> S4["<b>SPRINT 4 (Sem. 7–8)</b><br/>6 Interfaces Dédiées<br/>26 Tests Vitest (100 %)<br/>Déploiement Cloud"]
+    S3 ==> S4["<b>SPRINT 4 (Sem. 7–8)</b><br/>6 Interfaces Dédiées<br/>39 Tests Vitest (100 %)<br/>Déploiement Cloud"]
     classDef sp fill:#EFF6FF,stroke:#1E3A8A,stroke-width:3.5px,color:#0F172A;
     class S1,S2,S3,S4 sp;
 `,
@@ -361,7 +361,7 @@ flowchart LR
         B_Mid["<b>middlewares/</b><br/>auth.ts, errorHandler.ts, upload.ts"]
         B_Svc["<b>services/</b><br/>alerteService, waveService, pdfService"]
         B_Cfg["<b>config/ & prisma/</b><br/>prisma.ts, schema.prisma"]
-        B_Tests["<b>tests/ (26/26)</b><br/>unit/ & integration/ Vitest"]
+        B_Tests["<b>tests/ (39/39)</b><br/>unit/ & integration/ Vitest"]
         B_Routes ==> B_Mid & B_Svc & B_Cfg
         B_Svc ==> B_Cfg
         B_Tests ==> B_Routes & B_Svc

@@ -8,10 +8,24 @@
   - `202101544` — **Mame Faty DIOP**
 - **Encadrant / Maître de stage :** **M. NIANG**
 
-### Déploiement en Production (Vercel)
-- **Application Web (Live)** : [https://stockpro-ziguinchor.vercel.app](https://stockpro-ziguinchor.vercel.app)
-- **Documentation API (Swagger)** : [https://stockpro-ziguinchor.vercel.app/api-docs](https://stockpro-ziguinchor.vercel.app/api-docs)
+### Déploiement en Production (Vercel + Vercel Blob)
+- **Application Web (Connexion / Inscription)** : [https://stockpro-ziguinchor.vercel.app](https://stockpro-ziguinchor.vercel.app)
+- **Catalogue Produits Public (accès libre sans connexion)** : [https://stockpro-ziguinchor.vercel.app/catalogue](https://stockpro-ziguinchor.vercel.app/catalogue)
+- **Documentation API interactive (Swagger OpenAPI 3.0)** : [https://stockpro-ziguinchor.vercel.app/api-docs](https://stockpro-ziguinchor.vercel.app/api-docs)
 - **État de l'API (Healthcheck)** : [https://stockpro-ziguinchor.vercel.app/health](https://stockpro-ziguinchor.vercel.app/health)
+
+### Comptes de test prêts à l'emploi (Évaluation des 6 rôles RBAC)
+
+| Rôle métier | Email | Mot de passe | Périmètre fonctionnel |
+| :--- | :--- | :--- | :--- |
+| **Administrateur** | `admin@stockpro.sn` | `Admin123!` | Supervision globale, validation des comptes, paramètres & rapports |
+| **Gestionnaire de Stock** | `gestionnaire@stockpro.sn` | `Gestionnaire123!` | Multi-dépôts, mouvements, transferts `TRF-`, alertes |
+| **Vendeur Comptoir** | `vendeur@stockpro.sn` | `Vendeur123!` | Caisse comptoir ACID (`REC-`), ajout produit, avis clients |
+| **Gestionnaire Commandes** | `commandes@stockpro.sn` | `Commandes123!` | Bons de commande fournisseurs PDF, Wave/OM |
+| **Fournisseur Partenaire** | `fournisseur@sococim.sn` | `Fournisseur123!` | Portail B2B dédié, suivi de ses articles & ruptures |
+| **Client BTP** | `client@gmail.com` | `Client123!` | Boutique express, historique d'achats, avis & litiges |
+
+*(Toute nouvelle inscription publique est créée avec `actif = false` et peut être validée en un clic depuis l'espace Administrateur -> Utilisateurs.)*
 
 ---
 
@@ -19,10 +33,10 @@
 
 - **Frontend (SPA)** : React 18, TypeScript 5, Vite 5, TanStack React Query v5, Recharts, Lucide React
 - **Backend (API REST)** : Node.js 22+, Express.js 4.18, TypeScript 5, Zod, Helmet, CORS
-- **Persistance & Transactions ACID** : Prisma ORM (`prisma.$transaction`), SQLite 3 embarqué (portable vers PostgreSQL)
+- **Persistance & Transactions ACID** : Prisma ORM (`prisma.$transaction`), SQLite 3 embarqué synchronisé sur Vercel Blob privé (portable vers PostgreSQL)
 - **Sécurité** : Authentification JWT + Refresh Token, hachage Bcrypt (coût 10), contrôle d’accès RBAC strict à **6 rôles métiers**
 - **Documents & API Docs** : PDFKit (Bons PDF), ExcelJS (Exports `.xlsx`), QRCode, Swagger OpenAPI 3.0 (`/api-docs`)
-- **Assurance Qualité** : **26 tests automatisés** (unitaires & intégration HTTP) sous **Vitest v1.6** & **Supertest** (`100 % passés`)
+- **Assurance Qualité** : **39 tests automatisés** (7 suites unitaires, sécurité JWT/RBAC et concurrence sur base réelle sous **Vitest v1.6** & **Supertest**, `100 % passés`)
 
 ---
 

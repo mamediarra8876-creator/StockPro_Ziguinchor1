@@ -45,7 +45,7 @@ async function buildVercelOutput() {
     target: 'node22',
     format: 'cjs',
     outfile: path.join(funcOutDir, 'app.bundle.js'),
-    external: ['@prisma/client', 'pdfkit', 'swagger-ui-express', 'swagger-ui-dist'],
+    external: ['@prisma/client', 'pdfkit', 'swagger-ui-dist'],
     logLevel: 'info',
   });
 
@@ -63,12 +63,26 @@ async function buildVercelOutput() {
     (srcPath) => !srcPath.includes('.dll.node')
   );
 
-  // Copy pdfkit, swagger-ui-express, swagger-ui-dist (+ transitive small deps if needed)
-  for (const pkg of ['pdfkit', 'swagger-ui-express', 'swagger-ui-dist', 'linebreak', 'fontkit', 'png-js', 'unicode-trie', 'unicode-properties', 'dfa', 'restructure', 'tiny-inflate', 'brotli', 'clone', 'deepmerge', 'base64-js']) {
-    const pkgSrc = path.join(backendDir, 'node_modules', pkg);
-    if (fs.existsSync(pkgSrc)) {
-      copyRecursive(pkgSrc, path.join(funcOutDir, 'node_modules', pkg));
+  // Recursively copy external packages and all their transitive dependencies
+  const copiedPkgs = new Set();
+  function copyPkgTree(pkgName) {
+    if (copiedPkgs.has(pkgName)) return;
+    const pkgSrc = path.join(backendDir, 'node_modules', pkgName);
+    if (!fs.existsSync(pkgSrc)) return;
+    copiedPkgs.add(pkgName);
+    copyRecursive(pkgSrc, path.join(funcOutDir, 'node_modules', pkgName));
+    const pkgJsonPath = path.join(pkgSrc, 'package.json');
+    if (fs.existsSync(pkgJsonPath)) {
+      try {
+        const pkgJson = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf8'));
+        for (const dep of Object.keys(pkgJson.dependencies || {})) {
+          copyPkgTree(dep);
+        }
+      } catch (_) {}
     }
+  }
+  for (const pkg of ['pdfkit', 'swagger-ui-dist']) {
+    copyPkgTree(pkg);
   }
 
   // Copy seeded SQLite DB & Swagger YAML

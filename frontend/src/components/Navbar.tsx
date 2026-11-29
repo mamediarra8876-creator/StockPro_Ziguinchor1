@@ -545,72 +545,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
                 </button>
               )}
 
-              {/* Quick 1-click Role Switcher for testing all 6 interfaces */}
-              <div style={{ borderTop: '1px solid #F1F5F9', margin: '0.4rem 0 0.3rem 0', paddingTop: '0.35rem' }}>
-                <div
-                  style={{
-                    fontSize: '0.64rem',
-                    fontWeight: 800,
-                    color: '#94A3B8',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
-                    padding: '0.15rem 0.65rem 0.3rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.35rem',
-                  }}
-                >
-                  <Users size={11} />
-                  <span>Basculer d'Espace Métier</span>
-                </div>
-
-                {[
-                  { r: Role.ADMIN, name: 'Admin • Aminata Diallo', color: '#C96C8E' },
-                  { r: Role.GESTIONNAIRE, name: 'Gest. Stock • Fatou Sow', color: '#1D4ED8' },
-                  { r: Role.VENDEUR, name: 'Vendeur • Ousmane Fall', color: '#059669' },
-                  { r: Role.GESTIONNAIRE_COMMANDES, name: 'Commandes • Amadou Ba', color: '#7C3AED' },
-                  { r: Role.FOURNISSEUR, name: 'Fournisseur • SOCOCIM', color: '#B45309' },
-                  { r: Role.USER, name: 'Client BTP • C. T. Sène', color: '#0284C7' },
-                ].map((opt) => {
-                  const isCurrent = role === opt.r;
-                  return (
-                    <button
-                      key={opt.r}
-                      type="button"
-                      onClick={() => handleQuickSwitchRole(opt.r, opt.name)}
-                      style={{
-                        width: '100%',
-                        textAlign: 'left',
-                        padding: '0.35rem 0.65rem',
-                        fontSize: '0.74rem',
-                        fontWeight: isCurrent ? 800 : 500,
-                        color: isCurrent ? opt.color : '#475569',
-                        background: isCurrent ? '#F8FAFC' : 'none',
-                        borderRadius: '7px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        border: 'none',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                        <span
-                          style={{
-                            width: '7px',
-                            height: '7px',
-                            borderRadius: '50%',
-                            background: opt.color,
-                          }}
-                        />
-                        <span>{opt.name}</span>
-                      </span>
-                      {isCurrent && <span style={{ fontSize: '0.65rem' }}>Actif</span>}
-                    </button>
-                  );
-                })}
-              </div>
-
               <div style={{ borderTop: '1px solid #F1F5F9', margin: '0.3rem 0' }} />
 
               <button
@@ -633,7 +567,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
                 }}
               >
                 <LogOut size={14} color="#C53030" />
-                <span>Changer de compte / Déconnexion</span>
+                <span>Déconnexion</span>
               </button>
             </div>
           )}

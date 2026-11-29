@@ -782,9 +782,9 @@ async function buildDefinitiveUASZReport() {
           h1('2. Spécification et Analyse des besoins (Cahier des charges)'),
           h2('2.1 Recueil des besoins et protocole d’enquête terrain à Ziguinchor'),
           p('Le recueil des besoins s’appuie sur trois sources complémentaires : (1) des observations directes et un protocole d’enquête structuré auprès des quincailleries de Ziguinchor (quartiers Escale, Boucotte, Tilène et Boutout) ; (2) des échanges avec des gérants, magasiniers et vendeurs comptoir mettant en évidence la nécessité pour le vendeur de référencer lui-même de nouveaux articles arrivant au rayon ; et (3) les réunions d’encadrement avec M. NIANG ayant conduit à isoler six interfaces métiers distinctes.'),
-          p('Afin de consolider quantitativement ce constat sans avancer d’estimations non mesurées, un questionnaire structuré de dix questions (reproduit intégralement en Annexe G) a été préparé pour être administré auprès d’un échantillon de quincailliers des quartiers Escale, Boucotte, Tilène et Boutout. Le tableau ci-dessous présente la grille de synthèse des indicateurs à renseigner après dépouillement complet des questionnaires terrain :'),
+          p('Afin de consolider quantitativement ce constat sans avancer d’estimations non mesurées, un questionnaire structuré de terrain (synthétisé en Annexe A) a été préparé pour être administré auprès d’un échantillon de quincailliers des quartiers Escale, Boucotte, Tilène et Boutout. Le tableau ci-dessous présente la grille de synthèse des indicateurs à renseigner après dépouillement complet des questionnaires terrain :'),
           academicTable(
-            ['Indicateur mesuré (Questionnaire Annexe G)', 'Unité / Modalités', 'Résultat mesuré (À compléter après dépouillement)'],
+            ['Indicateur mesuré (Enquête terrain)', 'Unité / Modalités', 'Résultat mesuré (À compléter après dépouillement)'],
             [
               ['Nombre total de quincailleries interrogées (Escale, Boucotte, Tilène, Boutout)', 'Effectif (N)', '[À compléter : ex. N = ___ commerçants]'],
               ['Part utilisant uniquement le papier / cahier de caisse', '% des répondants', '[À compléter : ___ %]'],
@@ -1030,7 +1030,7 @@ async function buildDefinitiveUASZReport() {
           pageBreak(),
 
           h2('3.5 Modèle Logique de Données relationnel (MLD)'),
-          p('Le tableau suivant récapitule la traduction relationnelle complète et normalisée (3FN) du schéma Prisma (reproduit intégralement en Annexe A), incluant les entités Vente, LigneVente, Paiement, CommandeClient et le champ destinationDepotId dans Mouvement. Grâce à l’attribut prixUnitaire figé dans LigneVente, les rapports de marges commerciales restent exacts dans le temps, et la séparation entre BonCommande (approvisionnement fournisseur) et CommandeClient (commande boutique client) élimine toute ambiguïté métier :'),
+          p('Le tableau suivant récapitule la traduction relationnelle complète et normalisée (3FN) du schéma Prisma (implémenté dans backend/prisma/schema.prisma et reflété dans database/schema.sql). Il couvre explicitement : (1) les ventes comptoir et tickets des Interfaces 08 et 22 via Vente, LigneVente (prixUnitaire figé) et Paiement (distinct de PaiementWave dédié aux bons fournisseurs) ; (2) les commandes clientes BTP de l’Interface 19 via CommandeClient, LigneCommandeClient et AchatUtilisateur ; et (3) les transferts inter-dépôts (TRF-2026-0001, Interface 12) via Mouvement.depotId (source) + Mouvement.destinationDepotId (destination) et la table SQL transferts :'),
           academicTable(
             ['Table Relationnelle', 'Clé Primaire (PK)', 'Clés Étrangères (FK)', 'Attributs principaux et contraintes d’intégrité'],
             [
@@ -1115,7 +1115,7 @@ async function buildDefinitiveUASZReport() {
               ['Alertes In-App, Cron, PDF, Excel & QR', '100 % Opérationnel', 'Détection réelle des seuils/péremptions (alerteService.ts) et téléchargement réel PDF/XLSX/QR.'],
               ['Paiements mobiles Wave & Orange Money', 'Mode Sandbox / Simulé', 'Service waveService.ts générant WAVE-XXXXXXXX, suivi d’état et simulateWebhook (PAYE / LITIGE).'],
               ['Notifications externes Email & SMS (+221)', 'Mode Sandbox / Repli Mock', 'Nodemailer SMTP avec repli console hors identifiants SMTP et API Sandbox Africa’s Talking.'],
-              ['Déploiement Cloud (Docker / Vercel)', 'Packagé & Prêt (Démo locale)', 'Serveur unifié opérationnel en local ; Dockerfile, render.yaml et build Node 22 prêts à publier.'],
+              ['Déploiement Cloud (Vercel + Blob)', '100 % Opérationnel', 'En production sur https://stockpro-ziguinchor.vercel.app avec persistance SQLite synchronisée sur Vercel Blob privé (stockpro-db).'],
             ],
             [28, 22, 50]
           ),
@@ -1165,10 +1165,10 @@ async function buildDefinitiveUASZReport() {
           ...fullPageCapture({
             num: '01',
             figNum: 15,
-            title: 'Portail d’Authentification JWT, Inscription et Accès aux 6 Profils (/login)',
+            title: 'Portail d’Authentification JWT, Inscription et Catalogue Public (/login)',
             fileName: 'uasz_hd_01_login.png',
             role: 'Tous les utilisateurs avant ouverture de session (Administrateur, Gestionnaire, Vendeur, Gest. Commandes, Fournisseur, Client BTP).',
-            desc: 'Réunit les onglets « Se connecter » et « Créer un compte / Demande d’accès », ainsi que les sélecteurs rapides permettant de tester chacun des 6 profils métiers.',
+            desc: 'Réunit les onglets « Connexion » et « Demande d’accès / Inscription » (Client, Vendeur, Gestionnaire, Commandes, Fournisseur), sans aucun raccourci de profil démo exposé, ainsi que le bouton « Voir le Catalogue des Produits (Accès libre) » redirigeant vers la vitrine publique /catalogue.',
             tech: 'Appelle POST /api/auth/login (Bcrypt + JWT) et POST /api/auth/register qui verrouille tout nouveau compte (actif = false) jusqu’à approbation par l’Administrateur.',
           }),
           pageBreak(),
@@ -1526,7 +1526,7 @@ async function buildDefinitiveUASZReport() {
           // 4.6 PROTOCOLE DE VALIDATION UTILISATEUR & SCORE SUS
           // ───────────────────────────────────────────────────────────────────
           h2('4.6 Protocole de validation par de vrais utilisateurs (Tâches chronométrées & Score SUS)'),
-          p('Afin de passer d’un prototype techniquement validé à une solution éprouvée sur le terrain, nous avons élaboré un protocole d’évaluation utilisabilité destiné à 2 à 3 professionnels de quincailleries de Ziguinchor (gérants et vendeurs comptoir). Ce protocole repose sur deux volets complémentaires : (1) la réalisation de cinq tâches métier chronométrées sans assistance préalable, et (2) la passation du questionnaire standardisé SUS (System Usability Scale, 10 items notés de 1 à 5). Les grilles détaillées prêtes à l’emploi figurent en Annexe H ; les tableaux ci-dessous sont prêts à recevoir les mesures réelles lors des séances de test :'),
+          p('Afin de passer d’un prototype techniquement validé à une solution éprouvée sur le terrain, nous avons élaboré un protocole d’évaluation utilisabilité destiné à 2 à 3 professionnels de quincailleries de Ziguinchor (gérants et vendeurs comptoir). Ce protocole repose sur deux volets complémentaires : (1) la réalisation de cinq tâches métier chronométrées sans assistance préalable, et (2) la passation du questionnaire standardisé SUS (System Usability Scale, 10 items notés de 1 à 5). Les tableaux ci-dessous sont prêts à recevoir les mesures réelles lors des séances de test :'),
 
           academicTable(
             ['Tâche évaluée', 'Rôle utilisé', 'Objectif cible', 'Temps P1 (s)', 'Temps P2 (s)', 'Temps P3 (s)', 'Réussite'],

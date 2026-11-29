@@ -203,6 +203,61 @@ CREATE TABLE historique_operations (
     date_operation TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 15. Table des Ventes Comptoir & Tickets (Caisse Vendeur - Interface 08 & 22)
+CREATE TABLE ventes (
+    id SERIAL PRIMARY KEY,
+    reference VARCHAR(50) UNIQUE NOT NULL,      -- Ex: 'REC-20261125-4683'
+    vendeur_id INT NOT NULL REFERENCES utilisateurs(id) ON DELETE RESTRICT,
+    client_id INT REFERENCES utilisateurs(id) ON DELETE SET NULL,
+    depot_id INT NOT NULL REFERENCES depots(id) ON DELETE RESTRICT,
+    client_nom VARCHAR(150),
+    client_telephone VARCHAR(30),
+    total NUMERIC(12, 2) NOT NULL CHECK (total >= 0),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 16. Table des Lignes de Vente (prix unitaire figé au moment de la vente)
+CREATE TABLE lignes_vente (
+    id SERIAL PRIMARY KEY,
+    vente_id INT NOT NULL REFERENCES ventes(id) ON DELETE CASCADE,
+    produit_id INT NOT NULL REFERENCES produits(id) ON DELETE RESTRICT,
+    quantite INT NOT NULL CHECK (quantite > 0),
+    prix_unitaire NUMERIC(12, 2) NOT NULL CHECK (prix_unitaire >= 0),
+    sous_total NUMERIC(12, 2) NOT NULL CHECK (sous_total >= 0)
+);
+
+-- 17. Table des Paiements Ventes Comptoir (Espèces, Wave, Orange Money)
+CREATE TABLE paiements_ventes (
+    id SERIAL PRIMARY KEY,
+    vente_id INT UNIQUE NOT NULL REFERENCES ventes(id) ON DELETE CASCADE,
+    mode VARCHAR(30) NOT NULL CHECK (mode IN ('ESPECES', 'WAVE', 'ORANGE_MONEY')),
+    montant NUMERIC(12, 2) NOT NULL CHECK (montant > 0),
+    reference VARCHAR(100),
+    statut VARCHAR(30) NOT NULL DEFAULT 'PAYE' CHECK (statut IN ('EN_ATTENTE', 'PAYE', 'ECHOUE')),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 18. Table des Commandes Clients BTP (Boutique en ligne - Interface 19)
+CREATE TABLE commandes_client (
+    id SERIAL PRIMARY KEY,
+    reference VARCHAR(50) UNIQUE NOT NULL,      -- Ex: 'CC-2026-0001'
+    client_id INT NOT NULL REFERENCES utilisateurs(id) ON DELETE RESTRICT,
+    statut VARCHAR(30) NOT NULL DEFAULT 'EN_ATTENTE'
+        CHECK (statut IN ('EN_ATTENTE', 'CONFIRMEE', 'LIVREE', 'ANNULEE')),
+    total NUMERIC(12, 2) NOT NULL CHECK (total >= 0),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 19. Table des Lignes de Commandes Clients BTP
+CREATE TABLE lignes_commande_client (
+    id SERIAL PRIMARY KEY,
+    commande_client_id INT NOT NULL REFERENCES commandes_client(id) ON DELETE CASCADE,
+    produit_id INT NOT NULL REFERENCES produits(id) ON DELETE RESTRICT,
+    quantite INT NOT NULL CHECK (quantite > 0),
+    prix_unitaire NUMERIC(12, 2) NOT NULL CHECK (prix_unitaire >= 0),
+    sous_total NUMERIC(12, 2) NOT NULL CHECK (sous_total >= 0)
+);
+
 -- Index pour accélérer les requêtes fréquentes
 CREATE INDEX idx_produits_code_barres ON produits(code_barres);
 CREATE INDEX idx_produits_reference ON produits(reference);

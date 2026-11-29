@@ -1599,227 +1599,91 @@ async function buildDefinitiveUASZReport() {
           pageBreak(),
 
           // ───────────────────────────────────────────────────────────────────
-          // ANNEXES TECHNIQUES, INSTALLATION, COMPTES, MANUELS & QUESTIONNAIRES
+          // ANNEXES : QUESTIONS / RÉPONSES & LIEN GITHUB OFFICIEL
           // ───────────────────────────────────────────────────────────────────
           h1('Annexes'),
 
-          // ANNEXE A : SCHÉMA PRISMA COMPLET
-          h2('Annexe A — Schéma Prisma complet (backend/prisma/schema.prisma)'),
-          p('Code source intégral du schéma Prisma utilisé pour générer le client TypeScript typé et synchroniser la base SQLite (compatible PostgreSQL en production) :'),
-          ...buildPrismaSchemaBlocks(),
+          // ANNEXE A : QUESTIONS / RÉPONSES (ENQUÊTE & SOUTENANCE)
+          h2('Annexe A — Questions / Réponses (Enquête terrain & Soutenance)'),
+          p('Synthèse concise des questions clés posées lors du recueil des besoins à Ziguinchor et de la préparation à la soutenance :'),
 
-          pageBreak(),
+          pLead('Question 1 :', 'Pourquoi développer une plateforme sur mesure plutôt qu’utiliser un tableur Excel ou un progiciel généraliste ?'),
+          pLead('Réponse :', 'Excel ne gère ni les accès sécurisés par rôle (RBAC), ni les ventes simultanées sans erreur (ACID), tandis que les ERP classiques sont coûteux et inadaptés aux paiements locaux Wave / Orange Money.'),
 
-          // ANNEXE B : TABLEAU DE TOUS LES ENDPOINTS DE L'API
-          h2('Annexe B — Tableau complet des endpoints de l’API REST'),
-          p('Inventaire exhaustif des routes exposées par le backend Express sous le préfixe /api (également documentées interactivement sur /api-docs via Swagger UI) :'),
+          pLead('Question 2 :', 'Comment l’application évite-t-elle qu’un article soit vendu deux fois en même temps si le stock est insuffisant ?'),
+          pLead('Réponse :', 'Chaque vente comptoir s’exécute dans une transaction atomique Prisma ($transaction) avec décrément conditionnel (quantite >= qte). Si le stock est insuffisant, un refus HTTP 400 annule immédiatement l’opération.'),
+
+          pLead('Question 3 :', 'Pourquoi le Vendeur Comptoir peut-il ajouter un nouveau produit mais pas en supprimer ?'),
+          pLead('Réponse :', 'Sur le terrain, un vendeur doit pouvoir référencer rapidement un nouvel arrivage au comptoir (POST /api/produits autorisé pour ADMIN, GESTIONNAIRE et VENDEUR), tandis que la suppression reste réservée à l’Administrateur pour éviter toute perte ou fraude.'),
+
+          pLead('Question 4 :', 'Comment sont gérés plusieurs dépôts physiques (Escale, Boutout, Tilène) sans écart d’inventaire ?'),
+          pLead('Réponse :', 'La table associative StockDepot suit le stock par couple unique (produitId, depotId). Les transferts inter-dépôts débitent la source et créditent la destination dans une seule transaction atomique.'),
+
+          pLead('Question 5 :', 'Comment la sécurité des comptes et des routes API est-elle assurée ?'),
+          pLead('Réponse :', 'Toute inscription publique est créée verrouillée (actif = false) jusqu’à validation par l’Administrateur. Chaque requête passe par JWT (Bcrypt + jeton signé), contrôle RBAC (requireRole) et validation Zod.'),
+
+          pLead('Question 6 :', 'Comment la fiabilité du système a-t-elle été vérifiée ?'),
+          pLead('Réponse :', 'Par 39 tests automatisés (7 suites Vitest & Supertest) exécutés sur base SQLite réelle, couvrant les alertes, les paiements Wave, l’authentification, la sécurité RBAC et les ventes simultanées.'),
+
+          // ANNEXE B : LIEN DE PRODUCTION & DÉPÔT GITHUB
+          h2('Annexe B — Lien de l’application déployée et dépôt GitHub officiel'),
           academicTable(
-            ['Méthode', 'Endpoint', 'Accès / Rôles autorisés', 'Description fonctionnelle'],
+            ['Ressource', 'Emplacement / URL officielle'],
             [
-              ['POST', '/api/auth/login', 'Public', 'Authentification par email + mot de passe ; retourne un jeton JWT.'],
-              ['POST', '/api/auth/register', 'Public', 'Demande d’inscription (compte créé avec actif = false en attente Admin).'],
-              ['POST', '/api/auth/refresh', 'Public (Refresh Token)', 'Renouvellement du jeton d’accès JWT.'],
-              ['POST', '/api/auth/logout', 'Authentifié', 'Déconnexion de la session courante.'],
-              ['GET', '/api/auth/me', 'Authentifié', 'Retourne le profil complet et le rôle de l’utilisateur connecté.'],
-              ['GET', '/api/produits', 'Authentifié', 'Liste paginée/filtrée des produits (recherche, famille, stockBas, perimes).'],
-              ['GET', '/api/produits/:id', 'Authentifié', 'Détail complet d’un produit et de ses stocks par dépôt.'],
-              ['POST', '/api/produits', 'ADMIN, GESTIONNAIRE, VENDEUR', 'Création d’un nouveau produit (+ upload photo + initialisation dépôts).'],
-              ['PUT', '/api/produits/:id', 'ADMIN, GESTIONNAIRE, VENDEUR', 'Modification d’une fiche produit existante.'],
-              ['DELETE', '/api/produits/:id', 'ADMIN', 'Suppression (désactivation) d’un produit du catalogue.'],
-              ['GET / POST', '/api/produits/familles', 'Authentifié / ADMIN, GEST., VEND.', 'Consultation et création des familles de produits.'],
-              ['GET / POST', '/api/produits/familles/:id/sous-familles', 'Authentifié / ADMIN, GEST., VEND.', 'Consultation et création des sous-familles.'],
-              ['GET', '/api/mouvements', 'Authentifié', 'Historique filtré des mouvements (produit, dépôt, type, dates).'],
-              ['POST', '/api/mouvements/entree', 'ADMIN, GESTIONNAIRE', 'Entrée de stock atomique dans un dépôt.'],
-              ['POST', '/api/mouvements/sortie', 'ADMIN, GESTIONNAIRE', 'Sortie manuelle de stock (contrôle anti-stock négatif).'],
-              ['POST', '/api/mouvements/ajustement', 'ADMIN, GESTIONNAIRE', 'Ajustement d’inventaire avec motif obligatoire.'],
-              ['POST', '/api/mouvements/transfert', 'ADMIN, GESTIONNAIRE', 'Transfert inter-dépôts atomique avec enregistrement de destinationDepotId.'],
-              ['POST', '/api/mouvements/vente', 'ADMIN, VENDEUR, GESTIONNAIRE', 'Vente comptoir ACID : décrément conditionnel + Vente + LigneVente + Paiement + Mouvement.'],
-              ['GET', '/api/commandes-client', 'Authentifié (isolé par client)', 'Liste des commandes passées par le client connecté (ou toutes pour le staff).'],
-              ['POST', '/api/commandes-client', 'USER, ADMIN, GEST., VENDEUR', 'Création d’une commande client (CC-AAAAMMJJ-XXXX).'],
-              ['GET', '/api/bons-commande', 'Authentifié', 'Liste des bons de commande fournisseurs (alias /api/commandes).'],
-              ['GET', '/api/bons-commande/:id', 'Authentifié', 'Détail d’un bon de commande fournisseur et ses lignes.'],
-              ['POST', '/api/bons-commande', 'ADMIN, GEST., GEST_CMD, VEND., USER', 'Création d’un bon de commande.'],
-              ['PUT / DELETE', '/api/bons-commande/:id', 'ADMIN, GEST., GEST_CMD', 'Modification ou suppression d’un bon de commande.'],
-              ['PATCH', '/api/bons-commande/:id/statut', 'ADMIN, GEST., GEST_CMD, VEND.', 'Changement de statut (réception = entrée automatique en stock).'],
-              ['POST', '/api/bons-commande/:id/paiement(-wave|-mobile)', 'ADMIN, GEST., VENDEUR', 'Initiation d’un paiement Wave / Orange Money (mode Sandbox).'],
-              ['GET', '/api/bons-commande/:id/paiement/statut', 'Authentifié', 'Suivi du statut de règlement mobile.'],
-              ['GET', '/api/bons-commande/:id/pdf', 'Authentifié', 'Téléchargement du Bon de Commande officiel généré via PDFKit.'],
-              ['GET / GET :id', '/api/depots & /api/depots/:id/stock', 'Authentifié', 'Liste des dépôts et détail du stock disponible par site.'],
-              ['POST / PUT / DEL', '/api/depots(/:id)', 'ADMIN', 'Création, modification et suppression de dépôts.'],
-              ['GET / POST / PUT / DEL', '/api/fournisseurs(/:id)', 'Authentifié / ADMIN, GEST.', 'Gestion de l’annuaire des fournisseurs partenaires.'],
-              ['GET', '/api/fournisseurs/espace/*', 'Authentifié (FOURNISSEUR)', 'Portail B2B isolé : mes-produits, alertes-ruptures, historique-approvisionnements.'],
-              ['GET / POST / PUT / DEL', '/api/alertes(/:id)', 'Authentifié / ADMIN, GEST.', 'Consultation, configuration des règles d’alerte et historique (/historique).'],
-              ['POST', '/api/alertes/check-now', 'ADMIN, GESTIONNAIRE, VENDEUR', 'Déclenchement manuel immédiat du contrôle des seuils et péremptions.'],
-              ['GET', '/api/rapports/*', 'Authentifié', 'Tableau de bord (/dashboard), inventaire (/inventaire, /pdf, /excel), ventes (/ventes), réappro.'],
-              ['GET / POST / PUT / DEL', '/api/utilisateurs(/:id)', 'ADMIN (gestion des comptes)', 'CRUD utilisateurs, activation des inscriptions et historique /:id/achats.'],
-              ['GET / POST / PUT / DEL', '/api/avis(/:id)', 'Authentifié (modération ADMIN/GEST.)', 'Avis clients, signalement (/:id/signaler), réponse vendeur et modération.'],
-              ['GET / POST / PUT / DEL', '/api/litiges(/:id)', 'Authentifié (assignation/suppr. ADMIN)', 'Déclaration de litiges, messagerie, propositions, décisions et notifications.'],
-            ],
-            [14, 30, 22, 34],
-            19
-          ),
-
-          pageBreak(),
-
-          // ANNEXE C : LIENS DU DÉPÔT GIT ET DE LA DÉMONSTRATION
-          h2('Annexe C — Liens du dépôt Git et de la démonstration'),
-          academicTable(
-            ['Ressource', 'Emplacement / URL (À compléter avant publication)'],
-            [
-              ['Dépôt Git du code source', '[À compléter : URL du dépôt GitHub / GitLab public ou privé]'],
-              ['URL de démonstration en ligne', '[À compléter : URL de déploiement Cloud si déployé, sinon exécution locale http://localhost:5173]'],
-              ['Documentation interactive Swagger (locale)', 'http://localhost:3001/api-docs'],
-              ['Dossier local complet livré', 'C:\\Users\\user\\Desktop\\stockpro (avec scripts LANCER_APPLICATION.bat et EXECUTER_LES_26_TESTS.bat)'],
+              ['Application en production (Vercel)', 'https://stockpro-ziguinchor.vercel.app'],
+              ['Documentation API (Swagger)', 'https://stockpro-ziguinchor.vercel.app/api-docs'],
+              ['Dépôt GitHub (clone HTTPS)', 'https://github.com/mamediarra8876-creator/StockPro_Ziguinchor1.git'],
+              ['Page web du dépôt GitHub', 'https://github.com/mamediarra8876-creator/StockPro_Ziguinchor1'],
+              ['Branches GitFlow disponibles', 'main • develop • feature/modele-ventes-paiements • feature/tests-securite-concurrence • feature/documentation-presentation'],
             ],
             [35, 65],
             23
           ),
-
-          // ANNEXE D : GUIDE D'INSTALLATION
-          h2('Annexe D — Guide d’installation et de démarrage local'),
-          p('Ce guide permet de réinstaller et démarrer intégralement StockPro Ziguinchor sur un poste Windows, Linux ou macOS équipé de Node.js 24 (ou >= 20 LTS) :'),
-          codeBlock([
-            '# 1. Prérequis : vérifier Node.js et npm',
-            'node -v   # v24.13.0 (ou >= 20.x)',
-            'npm -v',
-            '',
-            '# 2. Installation des dépendances Backend et Frontend',
-            'cd stockpro/backend  && npm install',
-            'cd ../frontend       && npm install',
-            '',
-            '# 3. Configuration de la base de données (SQLite par défaut via Prisma)',
-            'cd ../backend',
-            'npx prisma db push       # Synchronise le schéma (Vente, LigneVente, Paiement, CommandeClient...)',
-            'npx prisma generate      # Génère le client Prisma TypeScript',
-            'npm run db:seed          # Peuple les 3 dépôts, le catalogue et les comptes de démonstration',
-            '',
-            '# 4. Lancement de l’application (2 terminaux ou double-clic sur LANCER_APPLICATION.bat)',
-            'cd backend  && npm run dev   # API Express sur http://localhost:3001 (Swagger : /api-docs)',
-            'cd frontend && npm run dev   # Interface React sur http://localhost:5173',
-            '',
-            '# 5. Exécution de la suite complète des 39 tests automatisés',
-            'cd backend  && npm test      # 7 suites / 39 tests (Vitest + Supertest)',
-          ], 20),
-
-          pageBreak(),
-
-          // ANNEXE E : COMPTES DE DÉMONSTRATION
-          h2('Annexe E — Comptes de démonstration préconfigurés'),
-          p('Les six comptes ci-dessous sont pré-enregistrés et vérifiés dans la base de données de démonstration afin de permettre au jury de tester immédiatement les six interfaces métiers distinctes :'),
-          academicTable(
-            ['Rôle métier', 'Adresse e-mail', 'Mot de passe', 'Espace et thème dédié'],
-            [
-              ['ADMIN', 'admin@stockpro.sn', 'Admin123!', 'Direction & Supervision (Rose Poudré — accès intégral)'],
-              ['GESTIONNAIRE', 'gestionnaire@stockpro.sn', 'Gestionnaire123!', 'Gestionnaire de Stock (Bleu Royal — dépôts, transferts, alertes)'],
-              ['VENDEUR', 'vendeur@stockpro.sn', 'Vendeur123!', 'Vendeur Comptoir (Émeraude — caisse, reçus, + Nouveau Produit)'],
-              ['GESTIONNAIRE_COMMANDES', 'commandes@stockpro.sn', 'Commandes123!', 'Centrale des Commandes (Violet — bons de commande, PDF)'],
-              ['FOURNISSEUR', 'fournisseur@sococim.sn', 'Fournisseur123!', 'Portail Fournisseur B2B (Ambre — produits et commandes propres)'],
-              ['USER (Client BTP)', 'client@gmail.com', 'Client123!', 'Boutique Client BTP (Bleu Océan — achats, commandes client, avis)'],
-            ],
-            [22, 26, 18, 34],
-            22
-          ),
-
-          // ANNEXE F : MINI MANUEL UTILISATEUR PAR RÔLE
-          h2('Annexe F — Mini manuel utilisateur par rôle'),
-          academicTable(
-            ['Profil', 'Actions principales et parcours rapide dans l’application'],
-            [
-              ['Administrateur (ADMIN)', '1) Consulter les KPIs globaux sur le Tableau de bord ; 2) Valider les nouvelles demandes d’inscription dans Utilisateurs (actif = true) ; 3) Créer/gérer les dépôts et supprimer un produit si nécessaire ; 4) Exporter les rapports PDF/Excel.'],
-              ['Gestionnaire de Stock (GESTIONNAIRE)', '1) Suivre les niveaux de stock par dépôt (Escale, Boutout, Tilène) ; 2) Enregistrer les entrées, sorties manuelles et ajustements d’inventaire ; 3) Exécuter les transferts inter-dépôts atomiques ; 4) Configurer et acquitter les alertes.'],
-              ['Vendeur Comptoir (VENDEUR)', '1) Ouvrir la Caisse, choisir le produit, la quantité et le mode de règlement (Espèces, Wave, Orange Money) ; 2) Valider pour déduire le stock et imprimer le reçu REC-XXXX ; 3) Cliquer sur « + Nouveau Produit » pour référencer un nouvel arrivage ; 4) Répondre aux avis clients.'],
-              ['Gestionnaire Commandes (GESTIONNAIRE_COMMANDES)', '1) Créer un bon de commande fournisseur ; 2) Faire évoluer son statut jusqu’à RECU (incrémentation automatique du stock) ; 3) Télécharger le Bon de Commande officiel en PDF.'],
-              ['Fournisseur Partenaire (FOURNISSEUR)', '1) Consulter uniquement ses propres articles en stock dans les dépôts ; 2) Identifier les alertes de rupture sur sa gamme ; 3) Suivre ses bons de commande reçus.'],
-              ['Client BTP (USER)', '1) Parcourir le catalogue disponible ; 2) Passer une commande client ou consulter son historique d’achats ; 3) Publier un avis ou ouvrir un dossier de litige.'],
-            ],
-            [24, 76],
-            22
-          ),
-
-          pageBreak(),
-
-          // ANNEXE G : QUESTIONNAIRE D'ENQUÊTE TERRAIN
-          h2('Annexe G — Questionnaire d’enquête terrain auprès des quincailliers de Ziguinchor'),
-          p('Support d’entretien structuré destiné aux gérants, magasiniers et vendeurs des quincailleries des quartiers Escale, Boucotte, Tilène et Boutout :'),
-          academicTable(
-            ['N°', 'Thème', 'Question posée au commerçant', 'Modalités de réponse'],
-            [
-              ['Q1', 'Profil', 'Dans quel quartier se situe votre quincaillerie principale ?', 'Escale / Boucotte / Tilène / Boutout / Autre'],
-              ['Q2', 'Multi-dépôts', 'Exploitez-vous un ou plusieurs dépôts distincts du magasin de vente ?', 'Oui (nombre : ___) / Non'],
-              ['Q3', 'Effectif', 'Combien de personnes interviennent dans les ventes et la gestion du stock ?', '1–2 / 3–5 / Plus de 5'],
-              ['Q4', 'Outils actuels', 'Quel support utilisez-vous aujourd’hui pour suivre vos stocks et vos ventes ?', 'Cahier papier / Excel / Logiciel dédié / Mixte'],
-              ['Q5', 'Ruptures', 'À quelle fréquence subissez-vous une rupture de stock imprévue sur un article clé ?', 'Jamais / 1–2 fois par mois / Chaque semaine'],
-              ['Q6', 'Temps perdu', 'Combien d’heures par semaine consacrez-vous aux inventaires ou recherches de stock ?', '< 2 h / 2–5 h / 5–10 h / > 10 h'],
-              ['Q7', 'Péremption', 'Avez-vous déjà enregistré des pertes sur des produits périssables (peintures, colles) ?', 'Oui (fréquent / occasionnel) / Non'],
-              ['Q8', 'Paiements', 'Quels modes de paiement vos clients utilisent-ils le plus au comptoir ?', 'Espèces / Wave / Orange Money / Crédit chantier'],
-              ['Q9', 'Délégation', 'Souhaitez-vous que vos vendeurs puissent ajouter un nouvel article sans pouvoir supprimer ?', 'Oui / Non / Indifférent'],
-              ['Q10', 'Priorité', 'Quelle fonctionnalité informatique vous serait la plus utile en priorité ?', 'Alertes rupture / Multi-dépôts / Caisse & reçus / Rapports marges'],
-            ],
-            [8, 16, 46, 30],
-            21
-          ),
-
-          pageBreak(),
-
-          // ANNEXE H : GRILLE DE VALIDATION UTILISATEUR & QUESTIONNAIRE SUS
-          h2('Annexe H — Grille de validation utilisateur (Questionnaire SUS — 10 items)'),
-          p('Questionnaire standardisé System Usability Scale (Brooke, 1996) à soumettre à chaque quincaillier ou vendeur immédiatement après la réalisation des 5 tâches chronométrées (section 4.6). Échelle : 1 = Pas du tout d’accord à 5 = Tout à fait d’accord.'),
-          academicTable(
-            ['N°', 'Affirmation SUS (version française)', '1', '2', '3', '4', '5'],
-            [
-              ['1', 'Je pense que j’aimerais utiliser cette application fréquemment dans mon travail.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
-              ['2', 'J’ai trouvé cette application inutilement complexe.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
-              ['3', 'J’ai trouvé cette application facile à utiliser.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
-              ['4', 'Je pense que j’aurais besoin de l’aide d’un technicien pour utiliser cette application.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
-              ['5', 'J’ai trouvé que les différentes fonctions étaient bien intégrées.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
-              ['6', 'J’ai trouvé qu’il y avait trop d’incohérences dans cette application.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
-              ['7', 'J’imagine que la plupart des commerçants apprendraient très vite à l’utiliser.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
-              ['8', 'J’ai trouvé cette application très lourde ou pénible à utiliser.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
-              ['9', 'Je me suis senti(e) très à l’aise en utilisant cette application.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
-              ['10', 'J’ai dû apprendre beaucoup de choses avant de pouvoir l’utiliser efficacement.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
-            ],
-            [8, 67, 5, 5, 5, 5, 5],
-            21
-          ),
-          pLead('Formule de calcul du score SUS :', 'Score = 2,5 × [ Σ (note des items impairs 1, 3, 5, 7, 9 − 1) + Σ (5 − note des items pairs 2, 4, 6, 8, 10) ]. Résultat compris entre 0 et 100 (référence d’acceptabilité : >= 68/100).'),
         ],
       },
     ],
   });
 
   // ── 1) CALCUL AUTOMATIQUE DES NUMÉROS DE PAGES DE LA TABLE DES MATIÈRES VIA WORD ──
-  const tempDocxPath = path.join(__dirname, 'temp_toc_update.docx');
+  const runId = Date.now();
+  const tempDocxPath = path.join(__dirname, `temp_toc_update_${runId}.docx`);
+  const tempSavedDocxPath = path.join(__dirname, `temp_toc_saved_${runId}.docx`);
   const rawBuffer = await Packer.toBuffer(doc);
   fs.writeFileSync(tempDocxPath, rawBuffer);
 
-  const tempPdfPath = path.join(__dirname, 'temp_toc_export.pdf');
+  const tempPdfPath = path.join(__dirname, `temp_toc_export_${runId}.pdf`);
   try {
-    const psScript = path.join(__dirname, 'temp_update_toc.ps1');
+    const psScript = path.join(__dirname, `temp_update_toc_${runId}.ps1`);
     fs.writeFileSync(
       psScript,
       [
         '$ErrorActionPreference = "Stop"',
-        '$word = New-Object -ComObject Word.Application',
-        '$word.Visible = $false',
-        '$word.DisplayAlerts = 0',
-        `$doc = $word.Documents.Open("${tempDocxPath}")`,
-        '$doc.Repaginate()',
-        'foreach ($toc in $doc.TablesOfContents) { $toc.Update() }',
-        '$doc.Fields.Update() | Out-Null',
-        '$doc.Save()',
-        `$doc.ExportAsFixedFormat("${tempPdfPath}", 17)`,
-        '$doc.Close(0)',
-        '$word.Quit()',
+        '$word = $null',
+        '$doc = $null',
+        'try {',
+        '  $word = New-Object -ComObject Word.Application',
+        '  $word.Visible = $false',
+        '  $word.DisplayAlerts = 0',
+        `  $doc = $word.Documents.Open("${tempDocxPath}")`,
+        '  $doc.Repaginate()',
+        '  foreach ($toc in $doc.TablesOfContents) { $toc.Update() }',
+        '  $doc.Fields.Update() | Out-Null',
+        `  $doc.SaveAs2("${tempSavedDocxPath}")`,
+        `  $doc.ExportAsFixedFormat("${tempPdfPath}", 17)`,
+        '} finally {',
+        '  if ($doc -ne $null) { try { $doc.Close(0) } catch {} }',
+        '  if ($word -ne $null) { try { $word.Quit(0) } catch {} }',
+        '}',
       ].join('\r\n'),
       'utf8'
     );
     execSync(`powershell -NoProfile -ExecutionPolicy Bypass -File "${psScript}"`, { stdio: 'pipe', timeout: 180000 });
-    fs.unlinkSync(psScript);
+    try { fs.unlinkSync(psScript); } catch {}
     if (fs.existsSync(tempPdfPath)) {
-      fs.copyFileSync(tempPdfPath, 'C:\\Users\\user\\Desktop\\Rapport_Stage_UASZ_StockPro_10sur10_Verifie.pdf');
+      try { fs.copyFileSync(tempPdfPath, 'C:\\Users\\user\\Desktop\\Rapport_Stage_UASZ_StockPro_10sur10_Verifie.pdf'); } catch (e) { console.warn(e.message); }
       fs.mkdirSync('C:\\Users\\user\\Desktop\\stockpro\\docs', { recursive: true });
-      fs.copyFileSync(tempPdfPath, 'C:\\Users\\user\\Desktop\\stockpro\\docs\\Rapport_Stage_UASZ_StockPro_Final.pdf');
-      fs.unlinkSync(tempPdfPath);
+      try { fs.copyFileSync(tempPdfPath, 'C:\\Users\\user\\Desktop\\stockpro\\docs\\Rapport_Stage_UASZ_StockPro_Final.pdf'); } catch (e) { console.warn(e.message); }
+      try { fs.unlinkSync(tempPdfPath); } catch {}
     }
     console.log('Table des matieres + PDF automatiquement calcules et numerotes par Microsoft Word !');
   } catch (tocErr) {
@@ -1827,8 +1691,10 @@ async function buildDefinitiveUASZReport() {
   }
 
   // ── 2) POST-TRAITEMENT OPENXML : LANGUE FRANÇAISE fr-FR PARTOUT & ZÉRO SOULIGNEMENT ROUGE ──
-  const updatedRaw = fs.readFileSync(tempDocxPath);
-  if (fs.existsSync(tempDocxPath)) fs.unlinkSync(tempDocxPath);
+  const sourceDocx = fs.existsSync(tempSavedDocxPath) ? tempSavedDocxPath : tempDocxPath;
+  const updatedRaw = fs.readFileSync(sourceDocx);
+  try { if (fs.existsSync(tempDocxPath)) fs.unlinkSync(tempDocxPath); } catch {}
+  try { if (fs.existsSync(tempSavedDocxPath)) fs.unlinkSync(tempSavedDocxPath); } catch {}
   const zip = await JSZip.loadAsync(updatedRaw);
 
   for (const xmlPath of ['word/styles.xml', 'word/document.xml', 'word/footer1.xml']) {

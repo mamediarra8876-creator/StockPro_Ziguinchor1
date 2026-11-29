@@ -1,0 +1,1304 @@
+openapi: 3.0.3
+info:
+  title: StockPro Ziguinchor API
+  version: 1.0.0
+  description: >-
+    Système complet de gestion de stock, d'approvisionnement et d'alertes pour StockPro Ziguinchor.
+    Comprend l'authentification JWT, la gestion multi-dépôts, les mouvements d'inventaire,
+    l'intégration des paiements mobiles Wave, les alertes automatisées (Email + SMS) et l'export PDF/Excel.
+servers:
+  - url: http://localhost:3001/api
+    description: Serveur de Développement Local
+
+paths:
+  /auth/login:
+    post:
+      tags:
+        - Authentification
+      summary: Connexion utilisateur
+      description: Authentifie un utilisateur via email et mot de passe. Retourne access token et refresh token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: admin@stockpro.sn
+                password:
+                  type: string
+                  format: password
+                  example: Admin123!
+      responses:
+        '200':
+          description: Connexion réussie
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken:
+                    type: string
+                  refreshToken:
+                    type: string
+                  user:
+                    $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/refresh:
+    post:
+      tags:
+        - Authentification
+      summary: Renouveler l'Access Token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - refreshToken
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Nouveau token émis
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/logout:
+    post:
+      tags:
+        - Authentification
+      security:
+        - BearerAuth: []
+      summary: Déconnexion utilisateur
+      responses:
+        '200':
+          description: Déconnexion réussie
+
+  /auth/me:
+    get:
+      tags:
+        - Authentification
+      security:
+        - BearerAuth: []
+      summary: Profil de l'utilisateur courant
+      responses:
+        '200':
+          description: Informations utilisateur
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+
+  /produits:
+    get:
+      tags:
+        - Produits
+      security:
+        - BearerAuth: []
+      summary: Liste des produits avec filtres
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Recherche par nom, code-barres ou description
+        - in: query
+          name: familleId
+          schema:
+            type: string
+          description: Filtrer par identifiant de famille
+        - in: query
+          name: stockBas
+          schema:
+            type: boolean
+          description: Si true, filtre uniquement les produits en rupture ou stock bas (<= stockMin)
+        - in: query
+          name: perimes
+          schema:
+            type: boolean
+          description: Si true, filtre les produits ayant dépassé la date de péremption
+      responses:
+        '200':
+          description: Liste filtrée des produits
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  produits:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Produit'
+    post:
+      tags:
+        - Produits
+      security:
+        - BearerAuth: []
+      summary: Créer un nouveau produit
+      description: Accessible par ADMIN ou GESTIONNAIRE. Supporte le téléversement de photos via multipart/form-data.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - nom
+                - prixAchat
+                - prixVente
+              properties:
+                nom:
+                  type: string
+                description:
+                  type: string
+                codeBarres:
+                  type: string
+                prixAchat:
+                  type: number
+                prixVente:
+                  type: number
+                stockMin:
+                  type: integer
+                  default: 5
+                datePeremption:
+                  type: string
+                  format: date
+                familleId:
+                  type: string
+                sousFamilleId:
+                  type: string
+                fournisseurId:
+                  type: string
+                photo:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Produit créé
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  produit:
+                    $ref: '#/components/schemas/Produit'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /produits/{id}:
+    get:
+      tags:
+        - Produits
+      security:
+        - BearerAuth: []
+      summary: Détails d'un produit par ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Produit trouvé
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Produits
+      security:
+        - BearerAuth: []
+      summary: Modifier un produit
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Produit mis à jour
+    delete:
+      tags:
+        - Produits
+      security:
+        - BearerAuth: []
+      summary: Désactiver un produit (Admin uniquement)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Produit désactivé
+
+  /produits/familles:
+    get:
+      tags:
+        - Familles
+      security:
+        - BearerAuth: []
+      summary: Liste de toutes les familles et sous-familles
+      responses:
+        '200':
+          description: Liste des familles
+    post:
+      tags:
+        - Familles
+      security:
+        - BearerAuth: []
+      summary: Créer une famille
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nom
+              properties:
+                nom:
+                  type: string
+      responses:
+        '201':
+          description: Famille créée
+
+  /produits/familles/{id}/sous-familles:
+    get:
+      tags:
+        - Familles
+      security:
+        - BearerAuth: []
+      summary: Liste des sous-familles d'une famille
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Liste des sous-familles
+    post:
+      tags:
+        - Familles
+      security:
+        - BearerAuth: []
+      summary: Créer une sous-famille
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nom
+              properties:
+                nom:
+                  type: string
+      responses:
+        '201':
+          description: Sous-famille créée
+
+  /fournisseurs:
+    get:
+      tags:
+        - Fournisseurs
+      security:
+        - BearerAuth: []
+      summary: Liste des fournisseurs
+      responses:
+        '200':
+          description: Liste des fournisseurs
+    post:
+      tags:
+        - Fournisseurs
+      security:
+        - BearerAuth: []
+      summary: Créer un fournisseur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FournisseurInput'
+      responses:
+        '201':
+          description: Fournisseur créé
+
+  /fournisseurs/{id}:
+    get:
+      tags:
+        - Fournisseurs
+      security:
+        - BearerAuth: []
+      summary: Obtenir un fournisseur par ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Détails fournisseur
+    put:
+      tags:
+        - Fournisseurs
+      security:
+        - BearerAuth: []
+      summary: Mettre à jour un fournisseur
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Fournisseur mis à jour
+    delete:
+      tags:
+        - Fournisseurs
+      security:
+        - BearerAuth: []
+      summary: Supprimer un fournisseur
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Fournisseur supprimé
+
+  /fournisseurs/{id}/commandes:
+    get:
+      tags:
+        - Fournisseurs
+      security:
+        - BearerAuth: []
+      summary: Historique des commandes d'un fournisseur
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Liste des commandes du fournisseur
+
+  /bons-commande:
+    get:
+      tags:
+        - Bons de Commande
+      security:
+        - BearerAuth: []
+      summary: Liste des bons de commande
+      parameters:
+        - in: query
+          name: statut
+          schema:
+            type: string
+            enum: [BROUILLON, VALIDE, RECU, SOLDE]
+        - in: query
+          name: fournisseurId
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Liste des bons de commande
+    post:
+      tags:
+        - Bons de Commande
+      security:
+        - BearerAuth: []
+      summary: Créer un bon de commande
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BonCommandeInput'
+      responses:
+        '201':
+          description: Bon de commande créé
+
+  /bons-commande/{id}:
+    get:
+      tags:
+        - Bons de Commande
+      security:
+        - BearerAuth: []
+      summary: Détails d'un bon de commande
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bon de commande
+    put:
+      tags:
+        - Bons de Commande
+      security:
+        - BearerAuth: []
+      summary: Modifier un bon de commande (Brouillon ou Validé)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bon de commande mis à jour
+    delete:
+      tags:
+        - Bons de Commande
+      security:
+        - BearerAuth: []
+      summary: Supprimer un bon de commande (Uniquement statut BROUILLON)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bon de commande supprimé
+
+  /bons-commande/{id}/statut:
+    patch:
+      tags:
+        - Bons de Commande
+      security:
+        - BearerAuth: []
+      summary: Changer le statut d'un bon de commande
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - statut
+              properties:
+                statut:
+                  type: string
+                  enum: [BROUILLON, VALIDE, RECU, SOLDE]
+      responses:
+        '200':
+          description: Statut mis à jour
+
+  /bons-commande/{id}/paiement:
+    post:
+      tags:
+        - Bons de Commande
+        - Paiements Wave
+      security:
+        - BearerAuth: []
+      summary: Initier un paiement Wave pour le bon de commande
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - telephone
+              properties:
+                telephone:
+                  type: string
+                  example: '+221775551234'
+      responses:
+        '200':
+          description: Paiement Wave initié
+
+  /bons-commande/{id}/paiement/statut:
+    get:
+      tags:
+        - Bons de Commande
+        - Paiements Wave
+      security:
+        - BearerAuth: []
+      summary: Vérifier le statut du paiement Wave
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Statut actuel du paiement
+
+  /bons-commande/{id}/pdf:
+    get:
+      tags:
+        - Bons de Commande
+        - Exports
+      security:
+        - BearerAuth: []
+      summary: Télécharger le PDF officiel du bon de commande
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Fichier PDF généré
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+
+  /mouvements:
+    get:
+      tags:
+        - Mouvements de Stock
+      security:
+        - BearerAuth: []
+      summary: Historique complet des mouvements avec filtres
+      parameters:
+        - in: query
+          name: produitId
+          schema:
+            type: string
+        - in: query
+          name: depotId
+          schema:
+            type: string
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [ENTREE, SORTIE, AJUSTEMENT, TRANSFERT]
+        - in: query
+          name: startDate
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: endDate
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Liste des mouvements
+
+  /mouvements/entree:
+    post:
+      tags:
+        - Mouvements de Stock
+      security:
+        - BearerAuth: []
+      summary: Enregistrer une entrée de stock
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MouvementInput'
+      responses:
+        '201':
+          description: Entrée enregistrée et stock incrémenté
+
+  /mouvements/sortie:
+    post:
+      tags:
+        - Mouvements de Stock
+      security:
+        - BearerAuth: []
+      summary: Enregistrer une sortie de stock (vente ou utilisation)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MouvementInput'
+      responses:
+        '201':
+          description: Sortie enregistrée et stock décrémenté
+        '400':
+          description: Stock insuffisant
+
+  /mouvements/ajustement:
+    post:
+      tags:
+        - Mouvements de Stock
+      security:
+        - BearerAuth: []
+      summary: Ajuster l'inventaire physique d'un produit dans un dépôt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - produitId
+                - depotId
+                - nouvelleQuantite
+                - motif
+              properties:
+                produitId:
+                  type: string
+                depotId:
+                  type: string
+                nouvelleQuantite:
+                  type: integer
+                  minimum: 0
+                motif:
+                  type: string
+                referenceDoc:
+                  type: string
+      responses:
+        '201':
+          description: Stock régularisé
+
+  /mouvements/transfert:
+    post:
+      tags:
+        - Mouvements de Stock
+      security:
+        - BearerAuth: []
+      summary: Transférer des articles entre deux dépôts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - produitId
+                - sourceDepotId
+                - destinationDepotId
+                - quantite
+              properties:
+                produitId:
+                  type: string
+                sourceDepotId:
+                  type: string
+                destinationDepotId:
+                  type: string
+                quantite:
+                  type: integer
+                  minimum: 1
+                motif:
+                  type: string
+      responses:
+        '201':
+          description: Transfert inter-dépôts validé
+
+  /depots:
+    get:
+      tags:
+        - Dépôts
+      security:
+        - BearerAuth: []
+      summary: Liste des dépôts (Magasins et Entrepôts)
+      responses:
+        '200':
+          description: Liste des dépôts
+    post:
+      tags:
+        - Dépôts
+      security:
+        - BearerAuth: []
+      summary: Créer un dépôt (Admin uniquement)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nom
+              properties:
+                nom:
+                  type: string
+                type:
+                  type: string
+                  enum: [MAGASIN, ENTREPOT]
+                  default: MAGASIN
+                localisation:
+                  type: string
+      responses:
+        '201':
+          description: Dépôt créé
+
+  /depots/{id}:
+    get:
+      tags:
+        - Dépôts
+      security:
+        - BearerAuth: []
+      summary: Détails d'un dépôt
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Détails du dépôt
+    put:
+      tags:
+        - Dépôts
+      security:
+        - BearerAuth: []
+      summary: Mettre à jour un dépôt
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Dépôt mis à jour
+    delete:
+      tags:
+        - Dépôts
+      security:
+        - BearerAuth: []
+      summary: Supprimer un dépôt vide
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Dépôt supprimé
+
+  /depots/{id}/stock:
+    get:
+      tags:
+        - Dépôts
+      security:
+        - BearerAuth: []
+      summary: État précis des stocks dans un dépôt donné
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Quantités et valeurs des produits dans ce dépôt
+
+  /alertes:
+    get:
+      tags:
+        - Alertes
+      security:
+        - BearerAuth: []
+      summary: Liste des règles d'alerte configurées
+      parameters:
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [STOCK_MIN, PEREMPTION]
+        - in: query
+          name: active
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Liste des alertes
+    post:
+      tags:
+        - Alertes
+      security:
+        - BearerAuth: []
+      summary: Créer une alerte pour un produit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - produitId
+                - type
+              properties:
+                produitId:
+                  type: string
+                type:
+                  type: string
+                  enum: [STOCK_MIN, PEREMPTION]
+                seuil:
+                  type: integer
+                joursAvant:
+                  type: integer
+                active:
+                  type: boolean
+                  default: true
+                notifEmail:
+                  type: boolean
+                  default: true
+                notifSMS:
+                  type: boolean
+                  default: false
+      responses:
+        '201':
+          description: Règle d'alerte créée
+
+  /alertes/{id}:
+    get:
+      tags:
+        - Alertes
+      security:
+        - BearerAuth: []
+      summary: Détails d'une règle d'alerte
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Alerte trouvée
+    put:
+      tags:
+        - Alertes
+      security:
+        - BearerAuth: []
+      summary: Mettre à jour une alerte
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Alerte mise à jour
+    delete:
+      tags:
+        - Alertes
+      security:
+        - BearerAuth: []
+      summary: Supprimer une alerte
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Alerte supprimée
+
+  /alertes/historique:
+    get:
+      tags:
+        - Alertes
+      security:
+        - BearerAuth: []
+      summary: Historique des déclenchements et notifications envoyées
+      responses:
+        '200':
+          description: Journal des alertes émises
+
+  /alertes/check-now:
+    post:
+      tags:
+        - Alertes
+      security:
+        - BearerAuth: []
+      summary: Déclenchement manuel de la vérification de toutes les alertes
+      responses:
+        '200':
+          description: Résumé de la vérification exécutée
+
+  /rapports/dashboard:
+    get:
+      tags:
+        - Rapports & Statistiques
+      security:
+        - BearerAuth: []
+      summary: Données globales et KPIs pour le tableau de bord
+      responses:
+        '200':
+          description: KPIs de gestion des stocks
+
+  /rapports/inventaire:
+    get:
+      tags:
+        - Rapports & Statistiques
+      security:
+        - BearerAuth: []
+      summary: Rapport complet d'inventaire valorisé
+      responses:
+        '200':
+          description: Données d'inventaire détaillées
+
+  /rapports/inventaire/export:
+    get:
+      tags:
+        - Rapports & Statistiques
+        - Exports
+      security:
+        - BearerAuth: []
+      summary: Exporter l'inventaire en format PDF ou Excel
+      parameters:
+        - in: query
+          name: format
+          schema:
+            type: string
+            enum: [pdf, excel]
+            default: pdf
+      responses:
+        '200':
+          description: Fichier binaire généré (PDF ou Excel)
+
+  /rapports/ventes:
+    get:
+      tags:
+        - Rapports & Statistiques
+      security:
+        - BearerAuth: []
+      summary: Statistiques des ventes basées sur les sorties de stock
+      responses:
+        '200':
+          description: Analyse des sorties et chiffre d'affaires
+
+  /rapports/reapprovisionnement:
+    get:
+      tags:
+        - Rapports & Statistiques
+      security:
+        - BearerAuth: []
+      summary: Suggestions automatiques de réapprovisionnement
+      responses:
+        '200':
+          description: Liste des articles en rupture avec quantités suggérées
+
+  /utilisateurs:
+    get:
+      tags:
+        - Utilisateurs
+      security:
+        - BearerAuth: []
+      summary: Liste des utilisateurs (Admin uniquement)
+      responses:
+        '200':
+          description: Liste des utilisateurs
+    post:
+      tags:
+        - Utilisateurs
+      security:
+        - BearerAuth: []
+      summary: Créer un utilisateur (Admin uniquement)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nom
+                - email
+                - password
+              properties:
+                nom:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+                role:
+                  type: string
+                  enum: [ADMIN, GESTIONNAIRE, VENDEUR]
+                  default: VENDEUR
+                depotId:
+                  type: string
+      responses:
+        '201':
+          description: Utilisateur créé
+
+  /utilisateurs/{id}:
+    get:
+      tags:
+        - Utilisateurs
+      security:
+        - BearerAuth: []
+      summary: Détails d'un utilisateur (Admin uniquement)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Utilisateur trouvé
+    put:
+      tags:
+        - Utilisateurs
+      security:
+        - BearerAuth: []
+      summary: Modifier un utilisateur (Admin uniquement)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Utilisateur mis à jour
+    delete:
+      tags:
+        - Utilisateurs
+      security:
+        - BearerAuth: []
+      summary: Supprimer ou désactiver un utilisateur (Admin uniquement)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Utilisateur supprimé ou désactivé
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    BadRequest:
+      description: Requête invalide ou données manquantes
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Non authentifié ou token expiré
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: Privilèges insuffisants pour cette action
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Ressource demandée introuvable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: Conflit d'unicité (code-barres, email, référence)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        nom:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [ADMIN, GESTIONNAIRE, VENDEUR]
+        actif:
+          type: boolean
+        depotId:
+          type: string
+          nullable: true
+
+    Produit:
+      type: object
+      properties:
+        id:
+          type: string
+        nom:
+          type: string
+        description:
+          type: string
+          nullable: true
+        codeBarres:
+          type: string
+          nullable: true
+        photo:
+          type: string
+          nullable: true
+        prixAchat:
+          type: number
+        prixVente:
+          type: number
+        stockMin:
+          type: integer
+        datePeremption:
+          type: string
+          format: date
+          nullable: true
+        stockTotal:
+          type: integer
+        familleId:
+          type: string
+          nullable: true
+        sousFamilleId:
+          type: string
+          nullable: true
+        fournisseurId:
+          type: string
+          nullable: true
+        actif:
+          type: boolean
+
+    FournisseurInput:
+      type: object
+      required:
+        - nom
+      properties:
+        nom:
+          type: string
+        contact:
+          type: string
+        adresse:
+          type: string
+        email:
+          type: string
+          format: email
+        telephone:
+          type: string
+
+    BonCommandeInput:
+      type: object
+      required:
+        - fournisseurId
+        - lignes
+      properties:
+        fournisseurId:
+          type: string
+        reference:
+          type: string
+        dateLivraison:
+          type: string
+          format: date
+        notes:
+          type: string
+        lignes:
+          type: array
+          items:
+            type: object
+            required:
+              - produitId
+              - quantite
+              - prixUnitaire
+            properties:
+              produitId:
+                type: string
+              quantite:
+                type: integer
+                minimum: 1
+              prixUnitaire:
+                type: number
+                minimum: 0
+
+    MouvementInput:
+      type: object
+      required:
+        - produitId
+        - depotId
+        - quantite
+      properties:
+        produitId:
+          type: string
+        depotId:
+          type: string
+        quantite:
+          type: integer
+          minimum: 1
+        motif:
+          type: string
+        referenceDoc:
+          type: string

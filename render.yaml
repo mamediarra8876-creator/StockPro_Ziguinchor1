@@ -1,0 +1,16 @@
+services:
+  # Déploiement Cloud Unifié Monolithique (Frontend React + API Backend Express + Base SQLite sur une seule URL)
+  - type: web
+    name: stockpro-ziguinchor
+    env: node
+    buildCommand: npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true

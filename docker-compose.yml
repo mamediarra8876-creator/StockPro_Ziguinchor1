@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # 1. Backend API (Node.js / Express / Prisma SQLite)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: stockpro-backend
+    restart: always
+    environment:
+      PORT: 3001
+      NODE_ENV: production
+      JWT_SECRET: stockpro_super_secret_jwt_key_ziguinchor_2026_uasz
+      DATABASE_URL: file:./dev.db
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./backend/prisma:/app/prisma
+      - ./backend/uploads:/app/uploads
+
+  # 2. Frontend SPA (React / Vite / Nginx)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: stockpro-frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "5173:80"

@@ -1,0 +1,43 @@
+export enum Role {
+  ADMIN = 'ADMIN',
+  GESTIONNAIRE = 'GESTIONNAIRE',
+  GESTIONNAIRE_COMMANDES = 'GESTIONNAIRE_COMMANDES',
+  VENDEUR = 'VENDEUR',
+  USER = 'USER',
+  UTILISATEUR = 'USER', // alias
+  FOURNISSEUR = 'FOURNISSEUR',
+}
+
+export enum TypeDepot {
+  MAGASIN = 'MAGASIN',
+  ENTREPOT = 'ENTREPOT',
+}
+
+export enum TypeMouvement {
+  ENTREE = 'ENTREE',
+  SORTIE = 'SORTIE',
+  AJUSTEMENT = 'AJUSTEMENT',
+  TRANSFERT = 'TRANSFERT',
+}
+
+export enum StatutCommande {
+  BROUILLON = 'BROUILLON',
+  EN_ATTENTE = 'EN_ATTENTE',
+  VALIDE = 'VALIDE',
+  EN_PREPARATION = 'EN_PREPARATION',
+  LIVRE = 'LIVRE',
+  RECU = 'RECU',
+  SOLDE = 'SOLDE',
+  ANNULE = 'ANNULE',
+}
+
+export enum StatutPaiement {
+  EN_ATTENTE = 'EN_ATTENTE',
+  PAYE = 'PAYE',
+  LITIGE = 'LITIGE',
+}
+
+export enum TypeAlerte {
+  STOCK_MIN = 'STOCK_MIN',
+  PEREMPTION = 'PEREMPTION',
+}

@@ -1,0 +1,212 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  GESTIONNAIRE
+  VENDEUR
+}
+
+enum TypeDepot {
+  MAGASIN
+  ENTREPOT
+}
+
+enum TypeMouvement {
+  ENTREE
+  SORTIE
+  AJUSTEMENT
+  TRANSFERT
+}
+
+enum StatutCommande {
+  BROUILLON
+  VALIDE
+  RECU
+  SOLDE
+}
+
+enum StatutPaiement {
+  EN_ATTENTE
+  PAYE
+  LITIGE
+}
+
+enum TypeAlerte {
+  STOCK_MIN
+  PEREMPTION
+}
+
+model User {
+  id           String      @id @default(cuid())
+  nom          String
+  email        String      @unique
+  passwordHash String
+  role         Role        @default(VENDEUR)
+  actif        Boolean     @default(true)
+  depotId      String?
+  depot        Depot?      @relation(fields: [depotId], references: [id])
+  mouvements   Mouvement[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model Famille {
+  id           String        @id @default(cuid())
+  nom          String        @unique
+  sousFamilles SousFamille[]
+  produits     Produit[]
+}
+
+model SousFamille {
+  id        String    @id @default(cuid())
+  nom       String
+  familleId String
+  famille   Famille   @relation(fields: [familleId], references: [id])
+  produits  Produit[]
+}
+
+model Produit {
+  id             String          @id @default(cuid())
+  nom            String
+  description    String?
+  codeBarres     String?         @unique
+  photo          String?
+  prixAchat      Decimal         @db.Decimal(10, 2)
+  prixVente      Decimal         @db.Decimal(10, 2)
+  stockMin       Int             @default(5)
+  datePeremption DateTime?
+  familleId      String?
+  famille        Famille?        @relation(fields: [familleId], references: [id])
+  sousFamilleId  String?
+  sousFamille    SousFamille?    @relation(fields: [sousFamilleId], references: [id])
+  fournisseurId  String?
+  fournisseur    Fournisseur?    @relation(fields: [fournisseurId], references: [id])
+  stockDepots    StockDepot[]
+  mouvements     Mouvement[]
+  lignesCommande LigneCommande[]
+  alertes        Alerte[]
+  actif          Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model Depot {
+  id           String       @id @default(cuid())
+  nom          String
+  type         TypeDepot    @default(MAGASIN)
+  localisation String?
+  stockDepots  StockDepot[]
+  users        User[]
+  mouvements   Mouvement[]
+  createdAt    DateTime     @default(now())
+}
+
+model StockDepot {
+  id        String   @id @default(cuid())
+  produitId String
+  produit   Produit  @relation(fields: [produitId], references: [id])
+  depotId   String
+  depot     Depot    @relation(fields: [depotId], references: [id])
+  quantite  Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([produitId, depotId])
+}
+
+model Fournisseur {
+  id           String        @id @default(cuid())
+  nom          String
+  contact      String?
+  adresse      String?
+  email        String?
+  telephone    String?
+  produits     Produit[]
+  bonsCommande BonCommande[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model BonCommande {
+  id            String          @id @default(cuid())
+  reference     String          @unique
+  fournisseurId String
+  fournisseur   Fournisseur     @relation(fields: [fournisseurId], references: [id])
+  statut        StatutCommande  @default(BROUILLON)
+  dateCommande  DateTime        @default(now())
+  dateLivraison DateTime?
+  montantTotal  Decimal         @db.Decimal(10, 2) @default(0)
+  notes         String?
+  lignes        LigneCommande[]
+  paiement      PaiementWave?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model LigneCommande {
+  id            String      @id @default(cuid())
+  bonCommandeId String
+  bonCommande   BonCommande @relation(fields: [bonCommandeId], references: [id], onDelete: Cascade)
+  produitId     String
+  produit       Produit     @relation(fields: [produitId], references: [id])
+  quantite      Int
+  prixUnitaire  Decimal     @db.Decimal(10, 2)
+  sousTotal     Decimal     @db.Decimal(10, 2)
+}
+
+model Mouvement {
+  id           String        @id @default(cuid())
+  produitId    String
+  produit      Produit       @relation(fields: [produitId], references: [id])
+  depotId      String
+  depot        Depot         @relation(fields: [depotId], references: [id])
+  type         TypeMouvement
+  quantite     Int
+  motif        String?
+  referenceDoc String?
+  userId       String
+  user         User          @relation(fields: [userId], references: [id])
+  createdAt    DateTime      @default(now())
+}
+
+model Alerte {
+  id            String             @id @default(cuid())
+  produitId     String
+  produit       Produit            @relation(fields: [produitId], references: [id])
+  type          TypeAlerte
+  seuil         Int?
+  joursAvant    Int?
+  active        Boolean            @default(true)
+  notifEmail    Boolean            @default(true)
+  notifSMS      Boolean            @default(false)
+  lastTriggered DateTime?
+  createdAt     DateTime           @default(now())
+  historique    HistoriqueAlerte[]
+}
+
+model HistoriqueAlerte {
+  id       String   @id @default(cuid())
+  alerteId String
+  alerte   Alerte   @relation(fields: [alerteId], references: [id])
+  message  String
+  sentAt   DateTime @default(now())
+  channels String[]
+}
+
+model PaiementWave {
+  id            String         @id @default(cuid())
+  bonCommandeId String         @unique
+  bonCommande   BonCommande    @relation(fields: [bonCommandeId], references: [id])
+  montant       Decimal        @db.Decimal(10, 2)
+  statut        StatutPaiement @default(EN_ATTENTE)
+  waveRef       String?        @unique
+  telephone     String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}

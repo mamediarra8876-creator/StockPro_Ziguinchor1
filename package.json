@@ -1,0 +1,10 @@
+{
+  "name": "stockpro-ziguinchor",
+  "version": "1.0.0",
+  "description": "StockPro Ziguinchor - Application Cloud Full-Stack Unifiée (React + Express + Prisma)",
+  "scripts": {
+    "build": "npm --prefix backend install && npx --prefix backend prisma generate && npm --prefix backend run build && npm --prefix frontend install && npm --prefix frontend run build",
+    "build:vercel": "node scripts/build-vercel-output.js",
+    "start": "cd backend && node dist/index.js"
+  }
+}

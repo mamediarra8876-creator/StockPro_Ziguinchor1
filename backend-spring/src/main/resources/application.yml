@@ -1,0 +1,38 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: stockpro-backend
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/stockpro_db}
+    username: ${SPRING_DATASOURCE_USERNAME:stockpro_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:stockpro_password_2026}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+# Documentation Swagger / OpenAPI 3.0
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+
+# Configuration Sécurité JWT
+app:
+  jwt:
+    secret: ${JWT_SECRET:9a6e2c8e8371cb29f3572d123fb23c58b4f83820a5bb39b22a33056c3c66b353}
+    expiration-ms: ${JWT_EXPIRATION:86400000} # 24 heures en millisecondes

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dossier Technique Complet — StockPro Ziguinchor</title>
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --text: #1f2937;
+      --bg: #f9fafb;
+      --card-bg: #ffffff;
+      --border: #e5e7eb;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background-color: var(--bg);
+      margin: 0;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 50px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    .header {
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 25px;
+      margin-bottom: 35px;
+    }
+    .badge {
+      display: inline-block;
+      background: #ecfdf5;
+      color: var(--primary-dark);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 2.2rem;
+      color: #111827;
+      margin: 0 0 10px 0;
+    }
+    .subtitle {
+      color: #6b7280;
+      font-size: 1.1rem;
+      margin: 0;
+    }
+    h2 {
+      color: #1f2937;
+      border-left: 4px solid var(--primary);
+      padding-left: 12px;
+      margin-top: 40px;
+      margin-bottom: 15px;
+      font-size: 1.5rem;
+    }
+    h3 {
+      color: #374151;
+      margin-top: 25px;
+      font-size: 1.2rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      text-align: left;
+    }
+    th {
+      background-color: #f3f4f6;
+      font-weight: 600;
+    }
+    tr:nth-child(even) {
+      background-color: #fafafa;
+    }
+    code, pre {
+      font-family: Consolas, Monaco, "Andale Mono", monospace;
+      background: #f3f4f6;
+      border-radius: 6px;
+    }
+    code {
+      padding: 2px 6px;
+      font-size: 0.9em;
+      color: #d97706;
+    }
+    pre {
+      padding: 16px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      background: #1e293b;
+      color: #f8fafc;
+    }
+    .btn-print {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--primary);
+      color: white;
+      padding: 14px 24px;
+      border-radius: 50px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+      transition: all 0.2s;
+    }
+    .btn-print:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid #3b82f6;
+      padding: 16px;
+      border-radius: 0 8px 8px 0;
+      margin: 20px 0;
+    }
+    @media print {
+      body { background: white; padding: 0; }
+      .container { box-shadow: none; padding: 0; max-width: 100%; }
+      .btn-print { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="btn-print" onclick="window.print()">📥 Imprimer / Télécharger en PDF</button>
+
+  <div class="container">
+    <div class="header">
+      <span class="badge">LIVRABLE OFFICIEL — SUJET 1</span>
+      <h1>StockPro Ziguinchor</h1>
+      <p class="subtitle">Dossier Technique & Conception Logicielle — Système de Gestion de Stock Multi-Dépôts en Temps Réel</p>
+    </div>
+
+    <h2>1. Contexte Métier & Problématique</h2>
+    <p>À Ziguinchor et dans les villes secondaires du Sénégal, les quincailleries, pharmacies et épiceries gèrent encore leurs inventaires sur cahier manuscrit ou tableurs non synchronisés. Cette situation engendre :</p>
+    <ul>
+      <li><strong>Ruptures fréquentes</strong> sur les produits critiques.</li>
+      <li><strong>Pertes financières directes</strong> dues aux produits périmés ou vols internes.</li>
+      <li><strong>Absence de visibilité</strong> en temps réel sur les performances commerciales et les stocks.</li>
+    </ul>
+
+    <h2>2. Compétences Pédagogiques Validées</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Compétence</th>
+          <th>Objectif</th>
+          <th>Réalisation Technique</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Compétence 1</strong></td>
+          <td>CRUD complet & multi-dépôts</td>
+          <td>API REST Express + PostgreSQL + ORM Prisma, gestion magasin principal & entrepôt, transferts inter-sites atomiques.</td>
+        </tr>
+        <tr>
+          <td><strong>Compétence 2</strong></td>
+          <td>Alertes automatiques proactives</td>
+          <td>Planificateur Cron horaire, détection seuil minimum & péremptions (J-7 / J-30), notifications Email & SMS Africa's Talking.</td>
+        </tr>
+        <tr>
+          <td><strong>Compétence 3</strong></td>
+          <td>Tableau de bord & exports</td>
+          <td>Dashboard Recharts temps réel (KPIs, CA 30j, top 10), export PDF (PDFKit) et Excel (ExcelJS).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. Architecture Technique</h2>
+    <ul>
+      <li><strong>Backend</strong> : Node.js 20, Express, TypeScript, Prisma ORM, PostgreSQL 15, JWT, bcryptjs, Swagger OpenAPI 3.0.</li>
+      <li><strong>Frontend</strong> : React 18, TypeScript, Vite, TanStack Query v5, Recharts, React Router v6, PWA Service Worker.</li>
+      <li><strong>Paiement Mobile Money</strong> : Simulation sandbox de l'API Wave (statuts : Payé, En attente, Litige).</li>
+      <li><strong>Tests</strong> : Suite de tests unitaires et d'intégration avec Vitest & Supertest (couverture &ge; 60%).</li>
+    </ul>
+
+    <h2>4. Comptes de Démonstration & Accès</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Rôle</th>
+          <th>Email</th>
+          <th>Mot de passe</th>
+          <th>Périmètre</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Administrateur</td>
+          <td><code>admin@stockpro.sn</code></td>
+          <td><code>Admin123!</code></td>
+          <td>Accès complet + gestion des utilisateurs</td>
+        </tr>
+        <tr>
+          <td>Gestionnaire</td>
+          <td><code>gestionnaire@stockpro.sn</code></td>
+          <td><code>Gest123!</code></td>
+          <td>Catalogue, mouvements, transferts, commandes & Wave</td>
+        </tr>
+        <tr>
+          <td>Vendeur</td>
+          <td><code>vendeur@stockpro.sn</code></td>
+          <td><code>Vend123!</code></td>
+          <td>Sorties de stock (ventes comptoir) et consultation</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>5. Déroulé de la Soutenance Orale (10 min)</h2>
+    <div class="callout">
+      <strong>Découpage chronométré :</strong> 5 minutes de démonstration en direct + 5 minutes de questions / réponses avec le jury.
+    </div>
+    <ol>
+      <li><strong>0:00 - 1:00</strong> : Introduction du problème à Ziguinchor et connexion sur l'application.</li>
+      <li><strong>1:00 - 2:00</strong> : Démonstration du catalogue et réalisation d'un transfert inter-dépôts (Entrepôt vers Magasin).</li>
+      <li><strong>2:00 - 3:00</strong> : Validation d'un bon de commande fournisseur avec règlement instantané Wave sandbox et export du PDF.</li>
+      <li><strong>3:00 - 4:00</strong> : Déclenchement automatique de l'alerte rupture et simulation de coupure réseau (mode offline PWA).</li>
+      <li><strong>4:00 - 5:00</strong> : Analyse des graphiques du Dashboard et téléchargement du rapport Excel.</li>
+      <li><strong>5:00 - 10:00</strong> : Questions du jury (Transactions ACID PostgreSQL, sécurité JWT, Service Worker).</li>
+    </ol>
+  </div>
+</body>
+</html>

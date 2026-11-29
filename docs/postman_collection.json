@@ -1,0 +1,328 @@
+{
+  "info": {
+    "_postman_id": "stockpro-ziguinchor-api-v1",
+    "name": "StockPro Ziguinchor API Collection",
+    "description": "Collection Postman pour l'évaluation et les tests d'intégration de l'API REST StockPro Ziguinchor.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Authentification",
+      "item": [
+        {
+          "name": "Connexion Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.accessToken) {",
+                  "    pm.collectionVariables.set('token', jsonData.accessToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@stockpro.sn\",\n  \"motDePasse\": \"Admin123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Connexion Gestionnaire",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"gestionnaire@stockpro.sn\",\n  \"motDePasse\": \"Gest123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Connexion Vendeur",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"vendeur@stockpro.sn\",\n  \"motDePasse\": \"Vend123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Profil Utilisateur Courant",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Produits & Catégories",
+      "item": [
+        {
+          "name": "Liste des Produits",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/produits?page=1&limit=20", "host": ["{{baseUrl}}"], "path": ["produits"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "20" }] }
+          }
+        },
+        {
+          "name": "Créer un Produit",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codeBarres\": \"604100123999\",\n  \"nom\": \"Ciment SOCOCIM 50kg CPJ 35\",\n  \"description\": \"Sac de ciment haute résistance pour gros œuvre\",\n  \"prixAchat\": 3800,\n  \"prixVente\": 4500,\n  \"seuilMinimum\": 15,\n  \"unite\": \"sac\",\n  \"categorieId\": \"cat-quincaillerie-1\",\n  \"datePeremption\": \"2027-12-31T00:00:00.000Z\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/produits", "host": ["{{baseUrl}}"], "path": ["produits"] }
+          }
+        },
+        {
+          "name": "Détail d'un Produit",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/produits/:id", "host": ["{{baseUrl}}"], "path": ["produits", ":id"], "variable": [{ "key": "id", "value": "prod-1" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Mouvements de Stock",
+      "item": [
+        {
+          "name": "Entrée de Stock (Réception directe)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produitId\": \"prod-1\",\n  \"depotCibleId\": \"depot-magasin\",\n  \"quantite\": 25,\n  \"motif\": \"Réception arrivage fournisseur\",\n  \"referenceDoc\": \"BL-2026-004\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/mouvements/entree", "host": ["{{baseUrl}}"], "path": ["mouvements", "entree"] }
+          }
+        },
+        {
+          "name": "Sortie de Stock (Vente comptoir)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produitId\": \"prod-1\",\n  \"depotSourceId\": \"depot-magasin\",\n  \"quantite\": 2,\n  \"motif\": \"Vente client comptoir\",\n  \"type\": \"SORTIE_VENTE\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/mouvements/sortie", "host": ["{{baseUrl}}"], "path": ["mouvements", "sortie"] }
+          }
+        },
+        {
+          "name": "Transfert Inter-Dépôts",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produitId\": \"prod-1\",\n  \"depotSourceId\": \"depot-entrepot\",\n  \"depotCibleId\": \"depot-magasin\",\n  \"quantite\": 10,\n  \"motif\": \"Réapprovisionnement rayon magasin\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/mouvements/transfert", "host": ["{{baseUrl}}"], "path": ["mouvements", "transfert"] }
+          }
+        },
+        {
+          "name": "Ajustement d'Inventaire",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produitId\": \"prod-1\",\n  \"depotId\": \"depot-magasin\",\n  \"quantiteReelle\": 30,\n  \"motif\": \"Inventaire tournant fin de mois\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/mouvements/ajustement", "host": ["{{baseUrl}}"], "path": ["mouvements", "ajustement"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Fournisseurs & Bons de Commande",
+      "item": [
+        {
+          "name": "Liste des Fournisseurs",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/fournisseurs", "host": ["{{baseUrl}}"], "path": ["fournisseurs"] }
+          }
+        },
+        {
+          "name": "Créer Bon de Commande",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fournisseurId\": \"fourn-1\",\n  \"lignes\": [\n    {\n      \"produitId\": \"prod-1\",\n      \"quantiteCommandee\": 50,\n      \"prixUnitaire\": 3800\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/commandes", "host": ["{{baseUrl}}"], "path": ["commandes"] }
+          }
+        },
+        {
+          "name": "Valider Bon de Commande",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statut\": \"VALIDE\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/commandes/:id/statut", "host": ["{{baseUrl}}"], "path": ["commandes", ":id", "statut"], "variable": [{ "key": "id", "value": "cmd-1" }] }
+          }
+        },
+        {
+          "name": "Règlement Wave Mobile Money (Simulation Sandbox)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telephone\": \"+221771234567\",\n  \"simulerResultat\": \"PAYE\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/commandes/:id/paiement-wave", "host": ["{{baseUrl}}"], "path": ["commandes", ":id", "paiement-wave"], "variable": [{ "key": "id", "value": "cmd-1" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Alertes & Notifications",
+      "item": [
+        {
+          "name": "Liste des Alertes Actives",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/alertes", "host": ["{{baseUrl}}"], "path": ["alertes"] }
+          }
+        },
+        {
+          "name": "Historique des Alertes",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/alertes/historique", "host": ["{{baseUrl}}"], "path": ["alertes", "historique"] }
+          }
+        },
+        {
+          "name": "Résoudre une Alerte",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/alertes/:id/resoudre", "host": ["{{baseUrl}}"], "path": ["alertes", ":id", "resoudre"], "variable": [{ "key": "id", "value": "alt-1" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Rapports, KPIs & Exports",
+      "item": [
+        {
+          "name": "KPIs Dashboard Temps Réel",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/rapports/dashboard", "host": ["{{baseUrl}}"], "path": ["rapports", "dashboard"] }
+          }
+        },
+        {
+          "name": "Export Inventaire Excel (.xlsx)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/rapports/inventaire/excel", "host": ["{{baseUrl}}"], "path": ["rapports", "inventaire", "excel"] }
+          }
+        },
+        {
+          "name": "Export Bon de Commande PDF (.pdf)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/commandes/:id/pdf", "host": ["{{baseUrl}}"], "path": ["commandes", ":id", "pdf"], "variable": [{ "key": "id", "value": "cmd-1" }] }
+          }
+        }
+      ]
+    }
+  ]
+}

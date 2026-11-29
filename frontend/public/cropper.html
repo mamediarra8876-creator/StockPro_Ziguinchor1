@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Asset Cropper</title>
+</head>
+<body>
+  <img id="src" src="/mockup_reference.jpg" style="display:none;" />
+  <script>
+    window.onload = () => {
+      const img = document.getElementById('src');
+      
+      function crop(x, y, w, h, name) {
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, x, y, w, h, 0, 0, w, h);
+        return { name, data: canvas.toDataURL('image/png') };
+      }
+
+      // 1024 x 682 coordinates:
+      // Hero manager woman: x: 535, y: 55, w: 260, h: 135
+      // Sidebar card woman: x: 8, y: 495, w: 147, h: 145
+      // Avatar Aminata: x: 875, y: 10, w: 30, h: 30
+      // Logo icon: x: 15, y: 15, w: 32, h: 32
+      window.cropped = [
+        crop(535, 55, 260, 135, 'hero_manager.png'),
+        crop(8, 495, 147, 145, 'sidebar_worker.png'),
+        crop(875, 10, 30, 30, 'avatar_aminata.png'),
+        crop(15, 15, 32, 32, 'logo_cube.png')
+      ];
+
+      // Send to server or save via fetch
+      fetch('/api/save-cropped', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: window.cropped })
+      }).then(() => {
+        document.body.innerHTML = '<h1>Done</h1>';
+      }).catch(err => {
+        document.body.innerHTML = '<h1>Error: ' + err + '</h1>';
+      });
+    };
+  </script>
+</body>
+</html>

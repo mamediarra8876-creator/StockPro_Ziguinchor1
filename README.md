@@ -8,6 +8,11 @@
   - `202101544` — **Mame Faty DIOP**
 - **Encadrant / Maître de stage :** **M. NIANG**
 
+### Déploiement en Production (Vercel)
+- **Application Web (Live)** : [https://stockpro-ziguinchor.vercel.app](https://stockpro-ziguinchor.vercel.app)
+- **Documentation API (Swagger)** : [https://stockpro-ziguinchor.vercel.app/api-docs](https://stockpro-ziguinchor.vercel.app/api-docs)
+- **État de l'API (Healthcheck)** : [https://stockpro-ziguinchor.vercel.app/health](https://stockpro-ziguinchor.vercel.app/health)
+
 ---
 
 ## 1. Stack Technique Réellement Développée

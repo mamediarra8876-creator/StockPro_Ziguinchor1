@@ -81,7 +81,7 @@ async function buildVercelOutput() {
       } catch (_) {}
     }
   }
-  for (const pkg of ['pdfkit', 'swagger-ui-dist']) {
+  for (const pkg of ['pdfkit', 'swagger-ui-dist', '@vercel/blob']) {
     copyPkgTree(pkg);
   }
 
@@ -123,10 +123,102 @@ if (fs.existsSync(rhelEngine)) {
   process.env.PRISMA_QUERY_ENGINE_LIBRARY = debianEngine;
 }
 
+let blobSdk = null;
+try {
+  blobSdk = require('@vercel/blob');
+} catch (_) {}
+
+const BLOB_KEY = 'stockpro/dev.db';
+let lastBlobEtag = null;
+
+async function syncDbFromBlob() {
+  if (!blobSdk || !process.env.BLOB_READ_WRITE_TOKEN) return;
+  try {
+    const result = await blobSdk.get(BLOB_KEY, {
+      access: 'private',
+      useCache: false,
+      ifNoneMatch: lastBlobEtag || undefined,
+    });
+    if (!result) {
+      // First run: seed remote Blob store with bundled dev.db
+      await uploadDbToBlob();
+      return;
+    }
+    if (result.statusCode === 304) {
+      return;
+    }
+    if (result.statusCode === 200 && result.stream) {
+      const chunks = [];
+      for await (const chunk of result.stream) {
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      }
+      const buf = Buffer.concat(chunks);
+      if (buf.length > 0) {
+        if (globalThis.prismaGlobal) {
+          await globalThis.prismaGlobal.$disconnect().catch(() => {});
+        }
+        fs.writeFileSync(tmpDbPath, buf);
+        lastBlobEtag = result.blob?.etag || null;
+      }
+    }
+  } catch (err) {
+    console.error('[Blob sync download warning]:', err?.message || err);
+  }
+}
+
+async function uploadDbToBlob() {
+  if (!blobSdk || !process.env.BLOB_READ_WRITE_TOKEN) return;
+  try {
+    if (globalThis.prismaGlobal) {
+      await globalThis.prismaGlobal.$disconnect().catch(() => {});
+    }
+    const buf = fs.readFileSync(tmpDbPath);
+    const uploaded = await blobSdk.put(BLOB_KEY, buf, {
+      access: 'private',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+    });
+    if (uploaded?.etag) {
+      lastBlobEtag = uploaded.etag;
+    }
+  } catch (err) {
+    console.error('[Blob sync upload warning]:', err?.message || err);
+  }
+}
+
 const appModule = require('./app.bundle.js');
 const app = appModule.default || appModule;
 
-module.exports = (req, res) => app(req, res);
+module.exports = async (req, res) => {
+  const method = (req.method || 'GET').toUpperCase();
+  const url = req.url || '';
+  const isHealth = url === '/health';
+  const isWrite =
+    !['GET', 'HEAD', 'OPTIONS'].includes(method) &&
+    !url.startsWith('/api/auth/login') &&
+    !url.startsWith('/api/auth/refresh');
+
+  if (!isHealth) {
+    await syncDbFromBlob();
+  }
+
+  if (isWrite && !isHealth && blobSdk && process.env.BLOB_READ_WRITE_TOKEN) {
+    const origEnd = res.end.bind(res);
+    let ended = false;
+    res.end = function (...args) {
+      if (ended) return origEnd(...args);
+      ended = true;
+      uploadDbToBlob()
+        .catch(() => {})
+        .finally(() => {
+          origEnd(...args);
+        });
+      return res;
+    };
+  }
+
+  return app(req, res);
+};
 `;
   fs.writeFileSync(path.join(funcOutDir, 'index.js'), handlerCode, 'utf8');
 
